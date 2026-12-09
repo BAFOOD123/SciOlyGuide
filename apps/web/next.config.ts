@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@sciolyguide/codebusters", "@sciolyguide/rocks-minerals"],
+  transpilePackages: ["@sciolyguide/codebusters", "@sciolyguide/rocks-minerals", "@sciolyguide/qbank"],
   serverExternalPackages: ["@libsql/client"],
   poweredByHeader: false,
 };

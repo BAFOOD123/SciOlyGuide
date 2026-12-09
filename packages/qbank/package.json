@@ -1,0 +1,14 @@
+{
+  "name": "@sciolyguide/qbank",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./banks": "./src/banks/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "sideEffects": false
+}

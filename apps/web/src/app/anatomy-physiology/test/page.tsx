@@ -1,21 +1,5 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { requireUser } from "@/lib/auth";
-import { AnatomyQuiz } from "@/components/anatomy/AnatomyQuiz";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Anatomy timed test" };
-
-export default async function AnatomyTestPage() {
-  await requireUser();
-  return (
-    <div className="space-y-4">
-      <nav className="mx-auto max-w-3xl text-sm text-zinc-500">
-        <Link href="/anatomy-physiology" className="hover:underline">
-          Anatomy and Physiology
-        </Link>{" "}
-        / <span className="text-zinc-800 dark:text-zinc-200">Timed test</span>
-      </nav>
-      <AnatomyQuiz initialMode="test" />
-    </div>
-  );
+export default function AnatomyTest() {
+  redirect("/events/anatomy-physiology/practice?mode=test");
 }

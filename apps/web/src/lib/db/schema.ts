@@ -193,6 +193,139 @@ export const anatomyAnswers = sqliteTable(
   (t) => [index("anatomy_answers_user_idx").on(t.userId, t.answeredAt)],
 );
 
+/* ------------------------- Question bank (every event) ------------------------- */
+
+/** Teams: a roster that shares assignments (any member can join with the code). */
+export const teams = sqliteTable(
+  "teams",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    /** Join code, upper-case, unique. */
+    code: text("code").notNull(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [uniqueIndex("teams_code_idx").on(t.code)],
+);
+
+export const teamMembers = sqliteTable(
+  "team_members",
+  {
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["owner", "coach", "member"] }).notNull(),
+    joinedAt: integer("joined_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.teamId, t.userId] }), index("team_members_user_idx").on(t.userId)],
+);
+
+/** A test assigned to a team: a share code (config + seed), so everyone gets the same questions. */
+export const teamAssignments = sqliteTable(
+  "team_assignments",
+  {
+    id: text("id").primaryKey(),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    share: text("share").notNull(),
+    dueAt: integer("due_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("team_assignments_team_idx").on(t.teamId, t.createdAt)],
+);
+
+/** A practice set, test, unlimited session or mistake review (saved as it goes). */
+export const qbRuns = sqliteTable(
+  "qb_runs",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** JSON: string[] event slugs. */
+    events: text("events").notNull(),
+    mode: text("mode", { enum: ["practice", "test", "unlimited", "review"] }).notNull(),
+    /** JSON: the share code / config, so the run can be retaken. */
+    config: text("config").notNull(),
+    title: text("title"),
+    assignmentId: text("assignment_id").references(() => teamAssignments.id, { onDelete: "set null" }),
+    total: integer("total").notNull(),
+    score: integer("score").notNull(),
+    durationMs: integer("duration_ms"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("qb_runs_user_idx").on(t.userId, t.finishedAt), index("qb_runs_assignment_idx").on(t.assignmentId)],
+);
+
+/** One answered question (blanks in a test are not stored). */
+export const qbAnswers = sqliteTable(
+  "qb_answers",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    runId: text("run_id").references(() => qbRuns.id, { onDelete: "cascade" }),
+    event: text("event").notNull(),
+    topic: text("topic").notNull(),
+    qid: text("qid").notNull(),
+    correct: integer("correct", { mode: "boolean" }).notNull(),
+    answeredAt: integer("answered_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("qb_answers_user_idx").on(t.userId, t.answeredAt), index("qb_answers_user_qid_idx").on(t.userId, t.qid)],
+);
+
+export const bookmarks = sqliteTable(
+  "bookmarks",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    qid: text("qid").notNull(),
+    event: text("event").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.qid] })],
+);
+
+/** "Report a problem" on a question: reviewed by maintainers. */
+export const questionReports = sqliteTable(
+  "question_reports",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    qid: text("qid").notNull(),
+    reason: text("reason", { enum: ["wrong-answer", "unclear", "typo", "outdated", "other"] }).notNull(),
+    detail: text("detail"),
+    status: text("status", { enum: ["open", "fixed", "dismissed"] }).notNull().default("open"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("question_reports_qid_idx").on(t.qid)],
+);
+
+export const userSettings = sqliteTable("user_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** Questions per day the student is aiming for. */
+  dailyGoal: integer("daily_goal").notNull().default(20),
+  /** Default tournament level for new quizzes (1 Regional, 2 State, 3 National). */
+  level: integer("level").notNull().default(3),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type Attempt = typeof attempts.$inferSelect;
 export type TestRow = typeof tests.$inferSelect;

@@ -22,7 +22,7 @@ export default async function SpecimensPage() {
       </nav>
       <header className="space-y-1">
         <h1 className="text-3xl font-bold tracking-tight">Specimen gallery</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">The 92 specimens of the official Ward&apos;s kit, numbered as on the kit list. Values are typical; real specimens vary.</p>
+        <p className="text-zinc-600 dark:text-zinc-400">All 129 specimens on the 2027 National Rocks &amp; Minerals List. Values are typical; real specimens vary.</p>
       </header>
       <SpecimenGallery mastery={mastery} />
     </div>

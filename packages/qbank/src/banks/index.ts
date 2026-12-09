@@ -1,0 +1,43 @@
+/** Every event's question bank, plus lookups by event and question id. */
+import type { Bank, Question } from "../types.ts";
+import { catalogOf, type Catalog } from "../catalog.ts";
+import { materialize, parseGeneratedId } from "../quiz.ts";
+import anatomy from "./anatomy-physiology.ts";
+
+export const BANKS: readonly Bank[] = [anatomy];
+
+const BY_EVENT = new Map(BANKS.map((b) => [b.event, b]));
+const BY_ID = new Map<string, Question>();
+for (const b of BANKS) for (const q of b.questions) BY_ID.set(q.id, q);
+
+export function bankFor(event: string): Bank | undefined {
+  return BY_EVENT.get(event);
+}
+
+export function hasBank(event: string): boolean {
+  return BY_EVENT.has(event);
+}
+
+/** Authored questions by id; generated ids are regenerated from their seed. */
+export function questionById(id: string): Question | undefined {
+  const q = BY_ID.get(id);
+  if (q) return q;
+  const g = parseGeneratedId(id);
+  if (!g) return undefined;
+  const bank = BY_EVENT.get(g.event);
+  const gen = bank?.generators.find((x) => x.id === g.gen);
+  return bank && gen ? materialize(bank, gen, g.seed) : undefined;
+}
+
+export function catalogFor(event: string): Catalog | undefined {
+  const b = BY_EVENT.get(event);
+  return b ? catalogOf(b) : undefined;
+}
+
+export function allCatalogs(): Catalog[] {
+  return BANKS.map(catalogOf);
+}
+
+export function topicLabelOf(event: string, topic: string): string {
+  return BY_EVENT.get(event)?.topics.find((t) => t.slug === topic)?.label ?? topic;
+}
