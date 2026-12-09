@@ -13,8 +13,9 @@ import diseaseDetectives from "./disease-detectives.ts";
 import dynamicPlanet from "./dynamic-planet.ts";
 import forensics from "./forensics.ts";
 import remoteSensing from "./remote-sensing.ts";
+import proteinModeling from "./protein-modeling.ts";
 
-export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo, chemLab, astronomy, botany, designerGenes, diseaseDetectives, dynamicPlanet, forensics, remoteSensing];
+export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo, chemLab, astronomy, botany, designerGenes, diseaseDetectives, dynamicPlanet, forensics, remoteSensing, proteinModeling];
 
 const BY_EVENT = new Map(BANKS.map((b) => [b.event, b]));
 const BY_ID = new Map<string, Question>();
