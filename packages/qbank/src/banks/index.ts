@@ -5,8 +5,9 @@ import { materialize, parseGeneratedId } from "../quiz.ts";
 import anatomy from "./anatomy-physiology.ts";
 import circuitLab from "./circuit-lab.ts";
 import thermo from "./thermodynamics.ts";
+import chemLab from "./chemistry-lab.ts";
 
-export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo];
+export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo, chemLab];
 
 const BY_EVENT = new Map(BANKS.map((b) => [b.event, b]));
 const BY_ID = new Map<string, Question>();

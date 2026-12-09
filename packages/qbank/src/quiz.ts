@@ -234,12 +234,23 @@ export function buildQuiz(banks: readonly Bank[], config: QuizConfig, exclude?: 
     // Not enough authored questions: top up with more generated ones.
     while (order.length < want && pool.generators.length) order = order.concat(shuffle(pool.generators.map((g) => ({ g })), rand));
     const usedGen = new Map<string, number>();
+    const seen = new Set<string>();
     for (const s of order.slice(0, want)) {
       if ("q" in s) out.push(s.q);
       else {
-        const n = (usedGen.get(s.g.id) ?? 0) + 1;
-        usedGen.set(s.g.id, n);
-        out.push(materialize(bank, s.g, mixSeed(config.seed, mixSeed(bi * 7919 + n, s.g.id.length * 131 + s.g.id.charCodeAt(0)))));
+        // Re-roll (a few times) if this generator already produced an identical question.
+        let q: Question | undefined;
+        for (let tries = 0; tries < 6 && !q; tries++) {
+          const n = (usedGen.get(s.g.id) ?? 0) + 1;
+          usedGen.set(s.g.id, n);
+          const cand = materialize(bank, s.g, mixSeed(config.seed, mixSeed(bi * 7919 + n, s.g.id.length * 131 + s.g.id.charCodeAt(0))));
+          const key = cand.prompt + JSON.stringify(cand.table ?? null);
+          if (!seen.has(key) || tries === 5) {
+            seen.add(key);
+            q = cand;
+          }
+        }
+        out.push(q!);
       }
     }
   });
