@@ -20,8 +20,11 @@ import electricVehicle from "./electric-vehicle.ts";
 import hovercraft from "./hovercraft.ts";
 import wrightStuff from "./wright-stuff.ts";
 import waterQuality from "./water-quality.ts";
+import pingPongParachute from "./ping-pong-parachute.ts";
+import missionPossible from "./mission-possible.ts";
+import engineeringCad from "./engineering-cad.ts";
 
-export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo, chemLab, astronomy, botany, designerGenes, diseaseDetectives, dynamicPlanet, forensics, remoteSensing, proteinModeling, experimentalDesign, boomilever, electricVehicle, hovercraft, wrightStuff, waterQuality];
+export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo, chemLab, astronomy, botany, designerGenes, diseaseDetectives, dynamicPlanet, forensics, remoteSensing, proteinModeling, experimentalDesign, boomilever, electricVehicle, hovercraft, wrightStuff, waterQuality, pingPongParachute, missionPossible, engineeringCad];
 
 const BY_EVENT = new Map(BANKS.map((b) => [b.event, b]));
 const BY_ID = new Map<string, Question>();
