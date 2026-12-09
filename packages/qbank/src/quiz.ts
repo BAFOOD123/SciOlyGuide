@@ -244,7 +244,7 @@ export function buildQuiz(banks: readonly Bank[], config: QuizConfig, exclude?: 
           const n = (usedGen.get(s.g.id) ?? 0) + 1;
           usedGen.set(s.g.id, n);
           const cand = materialize(bank, s.g, mixSeed(config.seed, mixSeed(bi * 7919 + n, s.g.id.length * 131 + s.g.id.charCodeAt(0))));
-          const key = cand.prompt + JSON.stringify(cand.table ?? null);
+          const key = cand.prompt + JSON.stringify(cand.table ?? null) + (cand.figure?.svg ?? "");
           if (!seen.has(key) || tries === 5) {
             seen.add(key);
             q = cand;

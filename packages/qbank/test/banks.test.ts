@@ -88,7 +88,7 @@ describe.each(BANKS.map((b) => [b.event, b] as const))("%s bank", (_event, bank)
             problems.push(`${g.id}@${seed}: threw ${(e as Error).message}`);
             continue;
           }
-          prompts.add(q.prompt + JSON.stringify(q.table ?? null));
+          prompts.add(q.prompt + JSON.stringify(q.table ?? null) + (q.figure?.svg ?? q.figure?.alt ?? ""));
           const errs = checkQuestion(q);
           if ((q.distractors?.length ?? 0) < 3) errs.push(`only ${q.distractors?.length ?? 0} distractors`);
           if (q.type === "numeric" && q.numeric!.value < 0 && !/-|−/.test(q.correct[0]!)) errs.push("lost sign");
