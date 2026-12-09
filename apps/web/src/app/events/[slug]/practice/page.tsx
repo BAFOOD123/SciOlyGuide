@@ -35,6 +35,7 @@ export default async function EventPractice({ params, searchParams }: Props) {
         </Link>{" "}
         / <span className="text-zinc-800 dark:text-zinc-200">Practice</span>
       </nav>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{e.name} practice</h1>
       <PracticeApp
         catalogs={[catalog]}
         initial={{ level: settings.level, ...initial }}

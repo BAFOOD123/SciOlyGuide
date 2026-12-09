@@ -25,14 +25,14 @@ const js = await build({
     "@/app/codebusters/actions": resolve(here, "actions.ts"),
     "@/app/home-actions": resolve(here, "home-actions.ts"),
     "@/app/rocks-and-minerals/actions": resolve(here, "rocks-actions.ts"),
-    "@/app/anatomy-physiology/actions": resolve(here, "anatomy-actions.ts"),
+    
     "next/link": resolve(here, "Link.tsx"),
     "@": resolve(web, "src"),
   },
   logOverride: { "unsupported-directive": "silent" },
 });
 
-const globals = readFileSync(resolve(web, "src/app/globals.css"), "utf8").replace('@import "tailwindcss";', "");
+const globals = readFileSync(resolve(web, "src/app/globals.css"), "utf8").replace('@import "tailwindcss";', "").replace(/^@custom-variant dark .*$/m, "");
 const cssSrc = readFileSync(resolve(here, "demo.css"), "utf8").replace("/*__GLOBALS__*/", globals);
 const css = (await postcss([tailwind({ base: web, optimize: true })]).process(cssSrc, { from: resolve(here, "demo.css") })).css;
 

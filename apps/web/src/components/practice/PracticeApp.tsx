@@ -320,7 +320,7 @@ export function PracticeApp({
 
 function Toast({ text }: { text: string }) {
   return (
-    <div role="status" className="fixed bottom-5 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900">
+    <div role="status" className="fixed bottom-20 left-1/2 z-50 sm:bottom-5 max-w-[90vw] -translate-x-1/2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900">
       {text}
     </div>
   );

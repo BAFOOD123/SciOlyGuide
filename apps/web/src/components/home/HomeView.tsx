@@ -144,8 +144,8 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
       </header>
 
       {/* Today */}
-      <section aria-label="Today" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card flex items-center gap-4 p-4">
+      <section aria-label="Today" className="grid grid-cols-3 gap-3 lg:grid-cols-4">
+        <div className="card col-span-3 flex items-center gap-4 p-4 lg:col-span-1">
           <GoalRing done={overview.today} goal={goal} />
           <div className="min-w-0">
             <p className="text-xs text-zinc-500">Today</p>
@@ -181,9 +181,9 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
             )}
           </div>
         </div>
-        <div className="card p-4">
+        <div className="card p-3 sm:p-4">
           <p className="text-xs text-zinc-500">Streak</p>
-          <p className="text-3xl font-bold tabular-nums">
+          <p className="text-2xl font-bold tabular-nums sm:text-3xl">
             {overview.streakDays}
             <span className="ml-1 text-base">{overview.streakDays ? "🔥" : ""}</span>
           </p>
@@ -191,14 +191,17 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
             day{overview.streakDays === 1 ? "" : "s"} · best {overview.bestStreak}
           </p>
         </div>
-        <div className="card p-4">
+        <div className="card p-3 sm:p-4">
           <p className="text-xs text-zinc-500">This week</p>
-          <p className="text-3xl font-bold tabular-nums">{overview.week}</p>
-          <p className="text-xs text-zinc-500">questions answered</p>
+          <p className="text-2xl font-bold tabular-nums sm:text-3xl">{overview.week}</p>
+          <p className="text-xs text-zinc-500">answered</p>
         </div>
-        <div className="card p-4">
-          <p className="text-xs text-zinc-500">All-time accuracy</p>
-          <p className="text-3xl font-bold tabular-nums">{overview.answered ? `${Math.round(overview.accuracy * 100)}%` : "—"}</p>
+        <div className="card p-3 sm:p-4">
+          <p className="text-xs text-zinc-500">
+            <span className="sm:hidden">Accuracy</span>
+            <span className="hidden sm:inline">All-time accuracy</span>
+          </p>
+          <p className="text-2xl font-bold tabular-nums sm:text-3xl">{overview.answered ? `${Math.round(overview.accuracy * 100)}%` : "—"}</p>
           <p className="text-xs text-zinc-500">{overview.answered} answered</p>
         </div>
       </section>
