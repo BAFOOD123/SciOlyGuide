@@ -32,13 +32,34 @@ any team assignments. Coaches can create a team and assign practice sets.
   them; **bookmarks** (press B) keep questions to revisit. Both can be practiced as a set.
 - **Study guides** for all 23 events (`content/guides`, rendered to `apps/web/src/lib/guides.generated.ts`
   at build time), with worked examples, diagrams and a table of contents.
-- **Build-event tools** (`apps/web/src/components/tools`): score calculators, design calculators
-  (Euler buckling, hovercraft cushion pressure, wheel-encoder counts, wing loading, parachute terminal
-  velocity, mechanical advantage, CAD part volume) and localStorage trial logs, for Boomilever,
-  Hovercraft, Electric Vehicle, Wright Stuff, Ping-Pong Parachute, Mission Possible and Engineering CAD.
-  The calculator physics mirrors the question-bank generators, so worked problems and tools agree.
+- **Build events** (Boomilever, Hovercraft, Electric Vehicle, Wright Stuff, Ping-Pong Parachute,
+  Mission Possible, Engineering CAD) are info pages: the full study guide, rules summary and links,
+  with no quizzes, since they're scored on a device you build.
 - **Anatomy and Physiology** also has labeled-diagram drills (respiratory, digestive, immune) alongside
   its question bank.
+
+## Official practice tests
+
+`/tests` indexes **1,667 real tournament tests** — invitationals, regionals, states and the Captains
+Summer Exchange — from tournament-released sets and the wiki archive on the Scioly.org Test Exchange,
+plus Test Exchange listings. Files stay with their publishers; the app links to them and shows them
+inline where the host allows.
+
+- Each test is tagged against this season's topic for rotating events (for example Dynamic Planet's
+  fresh waters, Remote Sensing's climate change processes), so the ones that match come first. Filter
+  by event, season, source, "has a key", topic match or auto-graded.
+- **Take any test timed**: the packet on one side, a clock on top; when time is up the key unlocks and
+  you log your score. Scores show on the test and event pages.
+- **Auto-graded answer sheets** for tests whose official key has been transcribed
+  (`apps/web/src/lib/official-keys`, one file per test in the compact format `parseKey` reads). Multiple
+  choice, select-all, true/false, numbers (with the key's tolerance or range) and short answers are
+  graded on hand-in; written answers are marked by you against the key's rubric, and a typed answer
+  the checker missed can be credited with "Count it". The server re-grades from the stored key before
+  saving. Currently: Camas 2023 Anatomy & Physiology, SOAPS 2023 Dynamic Planet, GGSO 2023 Remote
+  Sensing, MIT 2026 and Gunn CSE Astronomy, Northview 2024 Disease Detectives and Northview 2026
+  Forensics (Part 1).
+- `node scripts/sync-official-tests.mjs` rebuilds the index (`official-tests.generated.ts`). Set
+  `OFFICIAL_TESTS_CACHE` to a folder to cache Drive listings between runs.
 
 ## What's in Rocks and Minerals
 
@@ -105,7 +126,7 @@ npm run dev -w @sciolyguide/web # migrates local.db, then http://localhost:3000
 ## Demo build
 
 `npm run demo:build -w @sciolyguide/web` bundles the real app components — the event hubs, the universal
-practice engine, Codebusters and Rocks and Minerals, and the build-event tools — into a single
+practice engine, Codebusters, Rocks and Minerals and the official test library — into a single
 self-contained HTML file (`apps/web/demo/dist/sciolyguide-demo.html`). It has no server and no accounts;
 progress is kept in the browser. It's useful for showing the app without hosting it.
 

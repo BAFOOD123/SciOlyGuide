@@ -11,8 +11,8 @@
 
 SciOlyGuide is one study app that covers every Science Olympiad event. **Each event page
 is built for the way that event is actually competed.** A Rocks & Minerals page is mostly
-specimen-ID drills, a Codebusters page is a timed cipher trainer, and a Scrambler page is
-a build log plus a score calculator. A generic "notes + quiz" template would not fit most
+specimen-ID drills, a Codebusters page is a timed cipher trainer, and a build event's page
+is its study guide and rules, since it's scored on a device built beforehand. A generic "notes + quiz" template would not fit most
 events, so the pages are composed per event.
 
 Three content pillars feed every page:
@@ -51,7 +51,7 @@ Event (season-scoped config)
 | `design-writeup` | Designing and writing up an experiment | Write-up Coach (rubric-scored), Timed Prompt Practice |
 | `communication` | Describing or building with a partner (Write It Do It) | Partner Drill, Description Clarity Feedback |
 | `modeling-3d` | 3D reasoning (Protein Modeling, Engineering CAD) | Molecule Viewer / CAD Challenges |
-| `build` | A device built before the tournament | Build Log, Trial Data Logger, Score Calculator, Design Calculators, Impound Checklist |
+| `build` | A device built before the tournament | Study guide, rules summary, build checklist (info only) |
 
 Every event also gets: **Overview** (our summary + link to the official rules),
 **Resources** (wiki links, recommended references), **Notes-Sheet / Binder Builder** where
@@ -145,6 +145,14 @@ This part decides what the app can show, so it has to be settled first.
      with `provenance.source = "licensed"` and the author credited.
   3. **Original bank:** our own written and generated questions. We own these.
 - Ask permission at the tournament or test-writer level, not test by test, so it scales.
+- **What shipped:** an index of 1,667 tests (`scripts/sync-official-tests.mjs` →
+  `apps/web/src/lib/official-tests.generated.ts`) built from tournament-released sets and
+  the wiki archive on the Scioly.org Test Exchange plus Test Exchange listings. Files are
+  linked or shown in the publisher's own viewer, never copied. Students take a test timed
+  and log their score from the official key. For a growing set of tests the answer key is
+  transcribed (answers only, never the questions) into `apps/web/src/lib/official-keys`,
+  so the test can be taken on a digital answer sheet and graded. Sittings are stored in
+  `official_attempts`; graded sheets are re-graded on the server from the stored key.
 
 ## 4. Question bank and generation
 
@@ -192,17 +200,13 @@ A template has parameters, a solver and a renderer. Examples:
 - **Partner mode:** most events are played in pairs. Two students can share a session and
   split the topics.
 
-## 5. Build events (deep dive)
+## 5. Build events
 
-Build events need tools more than reading material:
-- **Score calculator:** set up from the season's scoring formula (stored as a typed
-  expression, written from our reading of the rules and linked to the rule section).
-- **Trial logger:** record each run (date, settings, conditions, result) and chart it.
-  This answers "is change X actually better?"
-- **Design calculators:** physics helpers for each event (glider wing loading, lever and
-  load analysis, motor/gear ratios for vehicles, energy budgets).
-- **Build log and impound checklist:** photos, materials, specs to check before you leave
-  for the tournament.
+Build events are scored on a device students build before the tournament, so an app quiz
+doesn't help much. Their pages are information: the full study guide (design principles,
+the season's scoring and rules in our own words, common failure modes, a build checklist)
+and links to the official rules and clarifications. An earlier version had score and
+design calculators and trial logs; they were removed after feedback that they weren't useful.
 
 ## 6. Coaches and teams
 - Teams, rosters and event assignments (with conflict-block checks, since two events in
@@ -274,9 +278,12 @@ Offline study packs are deferred: the app is online-first with autosave that ret
 (`packages/qbank`, 2,300+ authored questions + 200+ generators). An LLM authoring pipeline and
 a public review queue (question reports) remain future work.
 
-**Phase 3: Build events and teams (shipped).** The seven build events have score calculators,
-design calculators and trial logs (`apps/web/src/components/tools`). Teams, rosters and
-conflict-block-aware assignments are in place; richer coach dashboards remain future work.
+**Phase 3: Build events and teams (shipped).** The seven build events are info pages built
+from their study guides. Teams, rosters and conflict-block-aware assignments are in place;
+richer coach dashboards remain future work.
+
+**Phase 3b: Official tests (shipped).** The official test library, timed sittings with
+score logging, and auto-graded answer sheets for tests with transcribed keys (section 3.3).
 
 **Phase 4: Community.** Contributor and reviewer roles, question reports and fixes, and
 partner tournaments publishing tests directly into the app.

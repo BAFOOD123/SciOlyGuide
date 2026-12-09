@@ -4,6 +4,7 @@
  * Exchange (see scripts/sync-official-tests.mjs). Files stay with their publishers.
  */
 import { RAW_OFFICIAL_TESTS, SYNCED_ON, type RawOfficialTest } from "./official-tests.generated";
+import { gradedTestIds } from "./official-keys";
 import { CURRENT_SEASON, hasKey, type OfficialTest, type Relevance } from "./official-tests-shared";
 
 export * from "./official-tests-shared";
@@ -92,10 +93,13 @@ export function officialTest(id: string): OfficialTest | undefined {
 /** Tests that open in the app beat sign-in-only listings at the same relevance. */
 const rank = (t: OfficialTest) => RELEVANCE_RANK[t.relevance] + (t.files.length ? 0 : 0.5);
 
-/** Best first: season relevance, then has a key, then newest, then source. */
+const GRADED = new Set(gradedTestIds());
+
+/** Best first: season relevance, then auto-graded, then newest, then has a key, then source. */
 export function compareTests(a: OfficialTest, b: OfficialTest): number {
   return (
     rank(a) - rank(b) ||
+    Number(GRADED.has(b.id)) - Number(GRADED.has(a.id)) ||
     b.season - a.season ||
     Number(hasKey(b)) - Number(hasKey(a)) ||
     (a.source === "tx" ? 1 : 0) - (b.source === "tx" ? 1 : 0) ||

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { choiceLetters, gradeSheet, itemPoints, type AnswerKey, type KeyItem, type SheetResult } from "@sciolyguide/qbank";
+import { canOverride, choiceLetters, gradeSheet, itemPoints, type AnswerKey, type KeyItem, type SheetResult } from "@sciolyguide/qbank";
 import { deleteOfficialAttempt, saveOfficialAttempt } from "@/app/tests/actions";
 import { KIND_LABEL, SOURCE_LABEL, hasKey, seasonLabel, type OfficialAttempt, type OfficialFile, type OfficialTest } from "@/lib/official-tests-shared";
 import { RelevanceChip } from "./TestRow";
@@ -473,13 +473,15 @@ function Running({
 function AnswerSheet({ answerKey, responses, onChange }: { answerKey: AnswerKey; responses: Record<string, string>; onChange: (r: Record<string, string>) => void }) {
   const sections = new Map((answerKey.sections ?? []).map((s) => [s.start, s.title]));
   const set = (n: string, v: string) => onChange({ ...responses, [n]: v });
+  /** Labels run from "1" to "P3.2b.ii"; size the column to the longest. */
+  const labelWidth = `${Math.max(2, ...answerKey.items.map((i) => i.n.length)) + 1.5}ch`;
   return (
     <div className="card h-[calc(100dvh-12rem)] overflow-y-auto p-3">
       <ol className="space-y-1">
         {answerKey.items.map((item) => (
           <li key={item.n}>
             {sections.has(item.n) && <p className="mb-1 mt-3 px-1 text-xs font-semibold uppercase tracking-wide text-zinc-500 first:mt-0">{sections.get(item.n)}</p>}
-            <SheetItem item={item} value={responses[item.n] ?? ""} onChange={(v) => set(item.n, v)} />
+            <SheetItem item={item} labelWidth={labelWidth} value={responses[item.n] ?? ""} onChange={(v) => set(item.n, v)} />
           </li>
         ))}
       </ol>
@@ -487,10 +489,10 @@ function AnswerSheet({ answerKey, responses, onChange }: { answerKey: AnswerKey;
   );
 }
 
-function SheetItem({ item, value, onChange }: { item: KeyItem; value: string; onChange: (v: string) => void }) {
+function SheetItem({ item, labelWidth, value, onChange }: { item: KeyItem; labelWidth: string; value: string; onChange: (v: string) => void }) {
   const label = (
-    <span className="w-9 shrink-0 pt-1.5 text-right text-sm font-semibold tabular-nums text-zinc-500" id={`q-${item.n}`}>
-      {item.n}.
+    <span className="shrink-0 whitespace-nowrap pt-1.5 text-right text-sm font-semibold tabular-nums text-zinc-500" style={{ width: labelWidth }} id={`q-${item.n}`}>
+      {/^\d+$/.test(item.n) ? `${item.n}.` : item.n}
     </span>
   );
   const pts = itemPoints(item) !== 1 ? <span className="shrink-0 pt-2 text-[11px] text-zinc-400">{itemPoints(item)} pt</span> : null;
@@ -615,6 +617,7 @@ function GradedReview({ test, answerKey, sitting, onSaved, onDiscard }: { test: 
             Mark your written answers
           </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">Compare with the key&apos;s answer and award the points a grader would.</p>
+
           {fr.map((i) => (
             <div key={i.n} className="card space-y-2 p-4 text-sm">
               <p className="font-semibold">Question {i.n}</p>
@@ -650,6 +653,9 @@ function GradedReview({ test, answerKey, sitting, onSaved, onDiscard }: { test: 
             <input type="checkbox" checked={onlyMissed} onChange={(e) => setOnlyMissed(e.target.checked)} className="accent-brand-600" /> Only missed
           </label>
         </div>
+        {answerKey.items.some(canOverride) && (
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">Typed answers are checked against the key&apos;s wording. If yours says the same thing another way, use Count it.</p>
+        )}
         <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-sm">
             <thead className="bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900">
@@ -675,11 +681,27 @@ function GradedReview({ test, answerKey, sitting, onSaved, onDiscard }: { test: 
                       {sitting.responses[r.n] || <span className="text-zinc-400">blank</span>}
                     </td>
                     <td className="px-3 py-1.5">
-                      {item.t === "tf" ? (item.a[0] === "T" ? "True" : "False") : item.t === "fr" ? <span className="text-zinc-500">model answer above</span> : item.a.join(" or ")}
+                      {item.t === "tf" ? (
+                        item.a[0] === "T" ? "True" : "False"
+                      ) : item.t === "fr" ? (
+                        <span className="text-zinc-500">model answer above</span>
+                      ) : item.t === "text" ? (
+                        <>
+                          {item.a[0]}
+                          {item.a.length > 1 && <span className="block text-xs text-zinc-500">also: {item.a.slice(1).join(", ")}</span>}
+                        </>
+                      ) : (
+                        item.a.join(" or ")
+                      )}
                       {item.k && item.t !== "fr" ? <span className="block text-xs text-zinc-500">{item.k}</span> : null}
                     </td>
                     <td className="px-3 py-1.5 text-right tabular-nums">
-                      {r.earned}/{r.max}
+                      <span className="whitespace-nowrap">
+                        {r.earned}/{r.max}
+                      </span>
+                      {canOverride(item) && (sitting.responses[r.n] ?? "").trim() && (marks[r.n] !== undefined || r.status === "wrong") && (
+                        <Override item={item} mark={marks[r.n]} onMark={(m) => setMarks(withMark(marks, r.n, m))} />
+                      )}
                     </td>
                   </tr>
                 );
@@ -702,6 +724,45 @@ function GradedReview({ test, answerKey, sitting, onSaved, onDiscard }: { test: 
         )}
       </section>
     </div>
+  );
+}
+
+const withMark = (marks: Record<string, number>, n: string, m: number | undefined) => {
+  const next = { ...marks };
+  if (m === undefined) delete next[n];
+  else next[n] = m;
+  return next;
+};
+
+/** Credit a typed answer the checker didn't recognise (a synonym, a spelling the key didn't list). */
+function Override({ item, mark, onMark }: { item: KeyItem; mark: number | undefined; onMark: (m: number | undefined) => void }) {
+  const max = itemPoints(item);
+  if (max === 1)
+    return (
+      <button
+        type="button"
+        aria-pressed={mark !== undefined}
+        className={`mt-1 block w-full whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[11px] ${mark !== undefined ? "border-brand-600 bg-brand-600 text-white" : "border-zinc-300 text-zinc-600 hover:border-brand-400 dark:border-zinc-700 dark:text-zinc-300"}`}
+        onClick={() => onMark(mark === undefined ? 1 : undefined)}
+      >
+        {mark !== undefined ? "Counted" : "Count it"}
+      </button>
+    );
+  return (
+    <span className="mt-1 flex justify-end gap-1" role="group" aria-label={`Credit question ${item.n}`}>
+      {Array.from({ length: max }, (_, k) => k + 1).map((p) => (
+        <button
+          key={p}
+          type="button"
+          aria-pressed={mark === p}
+          title={`Give ${p} of ${max}`}
+          className={`size-6 rounded-full border text-[11px] ${mark === p ? "border-brand-600 bg-brand-600 text-white" : "border-zinc-300 text-zinc-600 hover:border-brand-400 dark:border-zinc-700 dark:text-zinc-300"}`}
+          onClick={() => onMark(mark === p ? undefined : p)}
+        >
+          {p}
+        </button>
+      ))}
+    </span>
   );
 }
 

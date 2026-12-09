@@ -79,6 +79,8 @@ const hash = (s) => createHash("sha1").update(s).digest("hex").slice(0, 10);
 export function fileKind(name) {
   const n = name.toLowerCase().replace(/[_-]+/g, " ");
   if (/histogram|\bstats?\b|statistic|distribution|score report|results|cover page/.test(n)) return "other";
+  // "Test no key", "exam without answers": the packet itself.
+  if (/\b(no|without)\s+(answer\s+)?(keys?|answers?)\b/.test(n)) return /answer\s*sheet/.test(n) ? "sheet" : "test";
   if (/(?<!mon|tur|don)key(?!stone|board)|solution|\banswers?\b(?!\s*(sheet|form|booklet|page|document|template))|graded|rubric/.test(n)) return "key";
   if (/image|picture|photo|figure|station|slides?|\.pptx?$|\.(png|jpe?g|gif|webp|heic)$|resources?/.test(n)) return "images";
   if (/answer\s*sheet|answer\s*form|answer\s*(booklet|page|document|template)|response|scantron|\bsheet\b/.test(n)) return "sheet";
@@ -86,7 +88,9 @@ export function fileKind(name) {
   return "test";
 }
 const KIND_ORDER = { test: 0, key: 1, sheet: 2, images: 3, other: 4 };
-const byKind = (a, b) => KIND_ORDER[a[0]] - KIND_ORDER[b[0]] || a[1].localeCompare(b[1]);
+/** Within a kind, a file named as the test or exam comes before readings and handouts. */
+const named = (f) => (/\b(test|exam)\b/i.test(f[1].replace(/[_-]+/g, " ")) ? 0 : 1);
+const byKind = (a, b) => KIND_ORDER[a[0]] - KIND_ORDER[b[0]] || named(a) - named(b) || a[1].localeCompare(b[1]);
 
 /* ------------------------------ tiny HTML tree ------------------------------ */
 
