@@ -6,3 +6,4 @@ export * from "./quiz.ts";
 export * from "./stats.ts";
 export * from "./share.ts";
 export * from "./catalog.ts";
+export * from "./official.ts";

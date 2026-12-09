@@ -5,7 +5,7 @@ import { getUser } from "@/lib/auth";
 const FEATURES = [
   {
     title: "All 23 Division C events",
-    body: "Every 2027 event has a researched study guide, topic practice, timed tests and its own tools. Choose the events you compete in — with conflict-block warnings — and your home page tracks each one.",
+    body: "Every 2027 event has a researched study guide: written events add topic practice and timed tests, and build events get the device rules, scoring and design strategy. Pick your events — with conflict-block warnings — and your home page tracks each one.",
   },
   {
     title: "Practice that mirrors the test",
@@ -20,8 +20,8 @@ const FEATURES = [
     body: "Identify specimens from real photos and their properties, take timed station-rotation tests, review with spaced-repetition flashcards, and browse a full property sheet for every rock and mineral on the official 2027 list.",
   },
   {
-    title: "Build events, by the numbers",
-    body: "Boomilever, Hovercraft, Electric Vehicle, Wright Stuff, Ping-Pong Parachute, Mission Possible and Engineering CAD get score calculators, design calculators and trial logs — the math you actually need at the build table, on your phone.",
+    title: "1,600+ real invitational tests",
+    body: "Full-length tests from MIT, Princeton, UT Austin, Golden Gate and dozens more invitationals, most with the official key, sorted by how well they fit the 2027 rules. Sit one on a timer with the packet on screen, then score it and track your results.",
   },
   {
     title: "Your events, your progress",

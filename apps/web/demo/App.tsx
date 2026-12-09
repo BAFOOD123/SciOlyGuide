@@ -29,14 +29,18 @@ import { EventHub } from "@/components/events/EventHub";
 import { AddEventButton } from "@/components/events/AddEventButton";
 import { EventsIndex } from "@/components/events/EventsIndex";
 import { eventCounts } from "@/lib/event-counts";
-import { toolMeta, toolsFor } from "@/lib/event-tools";
-import { hasTool, renderTool } from "@/components/tools/registry";
+import { toolsFor } from "@/lib/event-tools";
 import { setupFromParams } from "@/lib/practice-params";
 import { demoRmStats, finishRm } from "./rocks-actions";
 import { createPracticeAttempt, createTest, startTimed, submitTest, testQuestions } from "./actions";
 import { computeStats, revealOf, toPublic } from "./helpers";
 import { demoBookmarkIds, demoDashboard, demoEventStats, demoMistakeIds } from "./qbank-demo";
 import { toView } from "./Link";
+import { EventOfficialTests } from "@/components/official/EventOfficialTests";
+import { TestLibrary } from "@/components/official/TestLibrary";
+import { OfficialTestView } from "@/components/official/OfficialTestView";
+import { filterFromParams, filterTests, filterToQuery, officialTest, officialTestCounts, officialTests, officialTestsFor, SYNCED_ON, topicRule, type OfficialAttempt } from "@/lib/official-tests";
+import { answerKeyFor, gradedTestIds } from "@/lib/official-keys";
 import { navigate, store, type DemoAttempt } from "./store";
 
 const spToObj = (qs: string): Record<string, string> => Object.fromEntries(new URLSearchParams(qs));
@@ -532,15 +536,96 @@ function EventDemo({ slug }: { slug: string }) {
   if (slug === "codebusters") return <HubView />;
   if (slug === "rocks-and-minerals") return <RmHub stats={demoRmStats()} />;
   const guide = guideFor(slug);
+  const catalog = catalogFor(slug);
   return (
     <EventHub
       event={e}
-      catalog={catalogFor(slug)}
+      catalog={catalog}
       stats={demoEventStats(slug)}
-      guide={guide && { summary: guide.summary, toc: guide.toc }}
+      guide={guide && { summary: guide.summary, toc: guide.toc, html: catalog ? undefined : guide.html }}
       tools={toolsFor(slug)}
       mine={store.get().events.includes(slug)}
       addControl={<AddEventButton slug={slug} />}
+      official={(() => {
+        const tests = officialTestsFor(slug);
+        return (
+          <EventOfficialTests
+            event={e}
+            tests={tests.slice(0, 6)}
+            total={tests.length}
+            matching={tests.filter((t) => t.relevance === "season" || t.relevance === "topics").length}
+            topic={topicRule(slug)?.label}
+            graded={new Set(gradedTestIds())}
+            best={bestOf(store.get().officialAttempts)}
+          />
+        );
+      })()}
+    />
+  );
+}
+
+/* ----------------------------- Official tests ----------------------------- */
+
+function bestOf(attempts: OfficialAttempt[]): Record<string, { score: number; max: number }> {
+  const out: Record<string, { score: number; max: number }> = {};
+  for (const a of attempts) {
+    const b = out[a.testId];
+    if (!b || a.score / a.maxScore > b.score / b.max) out[a.testId] = { score: a.score, max: a.maxScore };
+  }
+  return out;
+}
+
+const LIB_PAGE = 40;
+
+function OfficialLibraryDemo({ qs }: { qs: string }) {
+  const { filter, page } = filterFromParams(Object.fromEntries(new URLSearchParams(qs)));
+  const graded = gradedTestIds();
+  const all = officialTests();
+  const matches = filterTests(all, filter, new Set(graded));
+  const counts = officialTestCounts();
+  const events = DIV_C_EVENTS.filter((e) => counts[e.slug]).map((e) => ({ slug: e.slug, name: e.name, count: counts[e.slug] ?? 0 }));
+  const seasons = [...new Set(all.map((t) => t.season))].sort((a, b) => b - a);
+  const p = Math.min(page, Math.max(1, Math.ceil(matches.length / LIB_PAGE)));
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="space-y-2">
+        <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Division C · real tournament tests</p>
+        <h1 className="text-3xl font-bold tracking-tight">Official tests</h1>
+        <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
+          {all.length.toLocaleString()} full-length tests from invitationals and tournaments, most with the official key. Sit one on a timer with the packet on screen, then score it
+          {graded.length ? " (or let the app grade it on a digital answer sheet)" : ""} and track your scores.
+        </p>
+      </header>
+      <TestLibrary
+        key={qs}
+        rows={matches.slice((p - 1) * LIB_PAGE, p * LIB_PAGE)}
+        total={matches.length}
+        filter={filter}
+        page={p}
+        pageSize={LIB_PAGE}
+        events={events}
+        seasons={seasons}
+        graded={graded}
+        best={bestOf(store.get().officialAttempts)}
+        syncedOn={SYNCED_ON}
+        onFilter={(f) => navigate(`official${filterToQuery(f)}`)}
+      />
+    </div>
+  );
+}
+
+function OfficialTestDemo({ id }: { id: string }) {
+  const test = officialTest(id);
+  const e = test && eventBySlug(test.event);
+  if (!test || !e) return <NotFound />;
+  return (
+    <OfficialTestView
+      test={test}
+      eventName={e.name}
+      eventHref={e.href}
+      answerKey={answerKeyFor(id)}
+      attempts={store.get().officialAttempts.filter((a) => a.testId === id)}
+      topic={topicRule(e.slug)?.label}
     />
   );
 }
@@ -562,7 +647,7 @@ function GuideDemo({ slug }: { slug: string }) {
         <h1 className="text-3xl font-bold tracking-tight">{e.name}</h1>
         {guide?.summary && <p className="text-lg text-zinc-700 dark:text-zinc-300">{guide.summary}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
-          <a className="btn btn-primary" href={`#event-${slug}`}>Practice {e.name} →</a>
+          <a className="btn btn-primary" href={`#event-${slug}`}>{e.block === BUILD_BLOCK ? `${e.name} event page →` : `Practice ${e.name} →`}</a>
           <a className="btn btn-secondary" href={e.officialUrl} target="_blank" rel="noreferrer">Official rules & resources ↗</a>
         </div>
       </header>
@@ -659,29 +744,6 @@ function MistakesDemo({ slug }: { slug: string }) {
         backHref={`#${toView(e.href)}`}
         backLabel={`Back to ${e.name}`}
       />
-    </div>
-  );
-}
-
-function ToolDemo({ slug, id }: { slug: string; id: string }) {
-  const e = eventBySlug(slug);
-  const meta = toolMeta(slug, id);
-  if (!e || !meta || !hasTool(slug, id)) return <NotFound />;
-  return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <EventCrumb slug={slug} name={e.name}>{meta.title}</EventCrumb>
-      <header className="space-y-1">
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">{meta.title}</h1>
-          {meta.badge ? <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{meta.badge}</span> : null}
-        </div>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">{meta.description}</p>
-      </header>
-      {renderTool(slug, id)}
-      <p className="pt-2 text-xs text-zinc-400">
-        A study aid for {e.name}. Always confirm scoring and constraints against the{" "}
-        <a href={e.officialUrl} target="_blank" rel="noreferrer" className="underline hover:text-zinc-600">current official rules</a>.
-      </p>
     </div>
   );
 }
@@ -783,6 +845,8 @@ function route(raw: string) {
   if (view === "practice") return <MultiPracticeDemo key={qs} qs={qs} />;
   if (view === "review") return <ReviewDemo />;
   if (view === "bookmarks") return <BookmarksDemo />;
+  if (view === "official") return <OfficialLibraryDemo qs={qs} />;
+  if (view.startsWith("official-")) return <OfficialTestDemo key={view} id={view.slice(9)} />;
   if (view === "codebusters") return <HubView />;
   if (view === "rocks") return <RmHub stats={demoRmStats()} />;
   if (view === "rocks-specimens") return <RmSpecimensDemo />;
@@ -823,7 +887,6 @@ function route(raw: string) {
     if (sub === "practice") return <PracticeDemo key={slug + qs} slug={slug} qs={qs} />;
     if (sub === "mistakes") return <MistakesDemo key={slug} slug={slug} />;
     if (sub === "guide") return <GuideDemo key={slug} slug={slug} />;
-    if (sub === "tools" && arg) return <ToolDemo key={slug + arg} slug={slug} id={arg} />;
     return <NotFound />;
   }
   if (view === "timed") return <TimedView />;
@@ -863,6 +926,7 @@ export function App() {
             {navItem("home", "Home", !view || view === "home")}
             {navItem("events", "Events", view === "events" || view.startsWith("event-") || view.startsWith("anatomy-label-"))}
             {navItem("practice", "Practice", view === "practice" || view === "review" || view === "bookmarks")}
+            {navItem("official", "Tests", view === "official" || view.startsWith("official-"))}
             {navEvents.includes("codebusters") &&
               navItem("codebusters", "Codebusters", ["codebusters", "timed", "tests"].includes(view) || /^(practice|learn|test)-/.test(view))}
             {navEvents.includes("rocks-and-minerals") &&

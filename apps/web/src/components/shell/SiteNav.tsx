@@ -8,6 +8,7 @@ import { ThemeSwitch } from "./theme";
 export const NAV = [
   { href: "/dashboard", label: "Home", match: ["/dashboard"] },
   { href: "/practice", label: "Practice", match: ["/practice", "/review", "/bookmarks"] },
+  { href: "/tests", label: "Tests", match: ["/tests"] },
   { href: "/events", label: "Events", match: ["/events", "/codebusters", "/rocks-and-minerals", "/anatomy-physiology"] },
   { href: "/teams", label: "Teams", match: ["/teams"] },
 ] as const;

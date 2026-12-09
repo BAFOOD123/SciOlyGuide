@@ -16,6 +16,8 @@ export interface EventCounts {
   questions: number;
   generators: number;
   tools: number;
+  /** Official invitational tests indexed for the event. */
+  tests: number;
 }
 
 /** Every Division C event, searchable and grouped by category. */
@@ -91,6 +93,8 @@ export function EventsIndex({ mine, counts }: { mine: string[]; counts: Record<s
                       {c?.questions ? <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{c.questions} questions</span> : null}
                       {c?.generators ? <span className="chip bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">∞ worked problems</span> : null}
                       {c?.tools ? <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{c.tools} tools</span> : null}
+                      {c?.tests ? <span className="chip bg-violet-50 text-violet-800 dark:bg-violet-950/50 dark:text-violet-200">{c.tests} real tests</span> : null}
+                      {e.block === BUILD_BLOCK ? <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Rules & build guide</span> : null}
                     </div>
                   </Link>
                 );

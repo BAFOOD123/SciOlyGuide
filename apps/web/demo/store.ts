@@ -5,6 +5,7 @@
  */
 import type { PuzzleSpec } from "@sciolyguide/codebusters";
 import type { AnswerRow, RunRow } from "@sciolyguide/qbank";
+import type { OfficialAttempt } from "@/lib/official-tests-shared";
 
 export type Status = "active" | "solved" | "unsolved" | "revealed" | "skipped";
 
@@ -69,6 +70,8 @@ interface State {
   /** Bookmarked question ids. */
   bookmarks: string[];
   dailyGoal: number;
+  /** Sittings of official invitational tests (newest first). */
+  officialAttempts: OfficialAttempt[];
 }
 
 const EMPTY = (): State => ({
@@ -82,6 +85,7 @@ const EMPTY = (): State => ({
   qbAnswers: [],
   bookmarks: [],
   dailyGoal: 20,
+  officialAttempts: [],
 });
 
 const KEY = "sog-demo-v2";
@@ -104,6 +108,14 @@ function persist() {
 
 export const store = {
   get: () => state,
+  addOfficial(a: OfficialAttempt) {
+    state.officialAttempts = [a, ...state.officialAttempts.filter((x) => x.id !== a.id)];
+    persist();
+  },
+  removeOfficial(id: string) {
+    state.officialAttempts = state.officialAttempts.filter((x) => x.id !== id);
+    persist();
+  },
   version: () => version,
   subscribe(l: () => void) {
     listeners.add(l);

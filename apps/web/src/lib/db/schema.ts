@@ -1,4 +1,4 @@
-import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable(
   "users",
@@ -313,6 +313,32 @@ export const questionReports = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [index("question_reports_qid_idx").on(t.qid)],
+);
+
+/**
+ * A sitting of an official (invitational) test: scored by the app against the
+ * official key when one is transcribed, otherwise self-scored with the key PDF.
+ */
+export const officialAttempts = sqliteTable(
+  "official_attempts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Id from the official test index (official-tests.generated.ts). */
+    testId: text("test_id").notNull(),
+    event: text("event").notNull(),
+    score: real("score").notNull(),
+    maxScore: real("max_score").notNull(),
+    durationMs: integer("duration_ms"),
+    /** "graded" (answer sheet checked by the app) or "self" (self-scored). */
+    kind: text("kind", { enum: ["graded", "self"] }).notNull(),
+    /** JSON: per-question answers and marks for graded attempts. */
+    detail: text("detail"),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("official_attempts_user_idx").on(t.userId, t.finishedAt)],
 );
 
 export const userSettings = sqliteTable("user_settings", {

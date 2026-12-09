@@ -11,6 +11,9 @@ export function toView(href: string): string {
   if (path === "/practice") return withQs("practice");
   if (path === "/review") return "review";
   if (path === "/bookmarks") return "bookmarks";
+  // Official invitational tests ("tests" is taken by the Codebusters test list).
+  if (path === "/tests") return withQs("official");
+  if (path.startsWith("/tests/")) return `official-${path.slice(7)}`;
 
   // Event hubs and their sub-pages (practice, mistakes, guide, tools) all live
   // under the `event-<slug>/...` namespace, with the query string preserved.

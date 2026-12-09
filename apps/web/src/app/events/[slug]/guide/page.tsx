@@ -42,7 +42,7 @@ export default async function EventGuide({ params }: Params) {
         {guide?.summary && <p className="text-lg text-zinc-700 dark:text-zinc-300">{guide.summary}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
           <Link className="btn btn-primary" href={e.href}>
-            Practice {e.name} →
+            {e.block === BUILD_BLOCK ? `${e.name} event page →` : `Practice ${e.name} →`}
           </Link>
           <a className="btn btn-secondary" href={e.officialUrl} target="_blank" rel="noreferrer">
             Official rules & resources ↗

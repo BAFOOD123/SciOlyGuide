@@ -7,7 +7,9 @@ import type { ToolLink } from "@/lib/event-tools";
 
 /**
  * The home page for one event: practice modes, event-specific tools, progress
- * and the study guide. Pure presentation (the app and the demo pass data in).
+ * and the study guide. Build events (block 7) have no written test, so their
+ * hub is the guide itself: rules, scoring and design notes, shown inline.
+ * Pure presentation (the app and the demo pass data in).
  */
 export function EventHub({
   event,
@@ -17,20 +19,25 @@ export function EventHub({
   tools,
   mine,
   addControl,
+  official,
 }: {
   event: DivCEvent;
   catalog: Catalog | undefined;
   stats: EventStats | null;
-  guide: { summary: string; toc: GuideToc[] } | undefined;
+  guide: { summary: string; toc: GuideToc[]; html?: string } | undefined;
   tools: ToolLink[];
   mine: boolean;
   /** Add-to-my-events control (a form in the app, a button in the demo). */
   addControl?: React.ReactNode;
+  /** Official invitational tests section (EventOfficialTests). */
+  official?: React.ReactNode;
 }) {
   const base = `/events/${event.slug}`;
   const topics = catalog?.topics.length ?? 0;
   const gens = catalog?.generators ?? 0;
   const groups = catalog ? [...new Set(catalog.topics.map((t) => t.group).filter(Boolean))] : [];
+  /** Build events without a written test: show the guide in full instead of practice. */
+  const infoOnly = !catalog && event.block === BUILD_BLOCK && !!guide?.html;
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -55,7 +62,7 @@ export function EventHub({
           </a>
         </blockquote>
         <div className="flex flex-wrap gap-2 pt-1">
-          {guide && (
+          {guide && !infoOnly && (
             <Link href={`${base}/guide`} className="btn btn-secondary">
               Study guide
             </Link>
@@ -71,7 +78,7 @@ export function EventHub({
         <section aria-labelledby="practice-h" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="practice-h" className="text-xl font-semibold">
-              {event.build && event.block === BUILD_BLOCK ? "Concept check" : "Practice"}
+              Practice
             </h2>
             <p className="text-sm text-zinc-500">
               {catalog.total} questions{gens ? ` + ${gens} worked-problem generators` : ""} · {topics} topics
@@ -107,7 +114,7 @@ export function EventHub({
       {tools.length > 0 && (
         <section aria-labelledby="tools-h" className="space-y-3">
           <h2 id="tools-h" className="text-xl font-semibold">
-            {event.build ? "Build tools" : "Event tools"}
+            Event tools
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {tools.map((t) => (
@@ -129,29 +136,52 @@ export function EventHub({
         </section>
       )}
 
+      {official}
+
       {catalog && stats && <EventProgress stats={stats} practiceHref={`${base}/practice`} mistakesHref={`${base}/mistakes`} />}
 
-      {guide && guide.toc.length > 0 && (
-        <section aria-labelledby="guide-h" className="card p-5">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="guide-h" className="text-lg font-semibold">
-              Study guide
-            </h2>
-            <Link href={`${base}/guide`} className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
-              Read it all →
-            </Link>
-          </div>
-          <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            {guide.toc.map((t, i) => (
-              <li key={t.id}>
-                <Link href={`${base}/guide#${t.id}`} className="flex gap-2 rounded px-1.5 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                  <span className="w-5 shrink-0 text-right tabular-nums text-zinc-400">{i + 1}</span>
-                  {t.text}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
+      {infoOnly && guide?.html ? (
+        <div className="gap-8 lg:flex">
+          {guide.toc.length > 1 && (
+            <nav aria-label="Contents" className="mb-6 shrink-0 lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:w-56 lg:self-start lg:overflow-auto">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">On this page</p>
+              <ul className="space-y-1 text-sm">
+                {guide.toc.map((t) => (
+                  <li key={t.id}>
+                    <a href={`#${t.id}`} className="block rounded px-2 py-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+                      {t.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <article className="guide-prose min-w-0 flex-1" dangerouslySetInnerHTML={{ __html: guide.html }} />
+        </div>
+      ) : (
+        guide &&
+        guide.toc.length > 0 && (
+          <section aria-labelledby="guide-h" className="card p-5">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="guide-h" className="text-lg font-semibold">
+                Study guide
+              </h2>
+              <Link href={`${base}/guide`} className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
+                Read it all →
+              </Link>
+            </div>
+            <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {guide.toc.map((t, i) => (
+                <li key={t.id}>
+                  <Link href={`${base}/guide#${t.id}`} className="flex gap-2 rounded px-1.5 py-1 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                    <span className="w-5 shrink-0 text-right tabular-nums text-zinc-400">{i + 1}</span>
+                    {t.text}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
       )}
     </div>
   );

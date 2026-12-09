@@ -1,6 +1,6 @@
 /** Everything the ⌘K palette can jump to. Pure data, safe for client bundles. */
 import { CIPHERS } from "@sciolyguide/codebusters";
-import { DIV_C_EVENTS } from "./events";
+import { BUILD_BLOCK, DIV_C_EVENTS } from "./events";
 import { toolsFor } from "./event-tools";
 
 export interface SearchItem {
@@ -17,6 +17,7 @@ const PAGES: SearchItem[] = [
   { label: "Dashboard", hint: "Daily goal, streak and your events", href: "/dashboard", group: "Pages", keywords: "home progress" },
   { label: "Practice builder", hint: "Mix events and topics into one test", href: "/practice", group: "Pages", keywords: "quiz test generate" },
   { label: "All events", hint: "All 23 Division C events", href: "/events", group: "Pages", keywords: "list catalog" },
+  { label: "Official tests", hint: "Real invitational tests with keys, on a timer", href: "/tests", group: "Pages", keywords: "invitational tournament exam past papers test exchange full length" },
   { label: "Bookmarks", hint: "Questions you saved", href: "/bookmarks", group: "Pages", keywords: "saved starred" },
   { label: "Mistakes", hint: "Questions to re-learn", href: "/review", group: "Pages", keywords: "wrong review missed" },
   { label: "Teams", hint: "Join codes, assignments and leaderboard", href: "/teams", group: "Pages", keywords: "coach club roster" },
@@ -31,9 +32,12 @@ export function searchItems(): SearchItem[] {
   for (const e of DIV_C_EVENTS) {
     out.push({ label: e.name, hint: `${e.category}${e.build ? " · Build" : ""}`, href: e.href, group: "Events", keywords: e.slug.replace(/-/g, " ") });
     out.push({ label: `${e.name} study guide`, hint: "Rules summary, topics and how to study", href: `/events/${e.slug}/guide`, group: "Events", keywords: "guide notes" });
-    if (e.slug !== "codebusters" && e.slug !== "rocks-and-minerals") {
+    if (e.slug !== "codebusters" && e.slug !== "rocks-and-minerals" && e.block !== BUILD_BLOCK) {
       out.push({ label: `${e.name} practice`, hint: "Questions with explanations", href: `/events/${e.slug}/practice`, group: "Practice", keywords: "quiz questions" });
       out.push({ label: `${e.name} timed test`, hint: "Tournament conditions", href: `/events/${e.slug}/practice?mode=test`, group: "Practice", keywords: "exam timed" });
+    }
+    if (e.block !== BUILD_BLOCK) {
+      out.push({ label: `${e.name} official tests`, hint: "Real invitational tests and keys", href: `/tests?event=${e.slug}`, group: "Practice", keywords: "invitational past exam tournament" });
     }
     for (const t of toolsFor(e.slug)) {
       out.push({ label: t.title, hint: e.name, href: t.href, group: "Tools", keywords: t.description });
