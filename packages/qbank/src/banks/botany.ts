@@ -434,7 +434,7 @@ export default defineBank({
           const a = int(rand, 0, TRAITS.length - 1);
           let b = int(rand, 0, TRAITS.length - 2);
           if (b >= a) b++;
-          return [TRAITS[a], TRAITS[b]];
+          return [TRAITS[a]!, TRAITS[b]!];
         })();
         const g = (): Geno => pick(rand, [0, 1, 1, 2] as Geno[]);
         if (!two) {
@@ -490,20 +490,20 @@ export default defineBank({
       const N = pick(rand, [160, 200, 240, 320, 400, 480, 556, 800]);
       const exp = ratio.map((r) => (N * r) / sum);
       const obs = exp.map((e) => Math.max(1, Math.round(e * (1 + (rand() - 0.5) * 0.3))));
-      obs[obs.length - 1] += N - obs.reduce((a, b) => a + b, 0);
-      if (obs[obs.length - 1] < 1) obs[obs.length - 1] = 1;
+      const last = obs.length - 1;
+      obs[last] = Math.max(1, obs[last]! + N - obs.reduce((a, b) => a + b, 0));
       const total = obs.reduce((a, b) => a + b, 0);
       const e2 = ratio.map((r) => (total * r) / sum);
-      const chi = obs.reduce((acc, o, k) => acc + (o - e2[k]) ** 2 / e2[k], 0);
+      const chi = obs.reduce((acc, o, k) => acc + (o - e2[k]!) ** 2 / e2[k]!, 0);
       const df = ratio.length - 1;
-      const crit = [3.84, 5.99, 7.81][df - 1];
+      const crit = [3.84, 5.99, 7.81][df - 1]!;
       return {
         prompt: `A cross is expected to give a ${kind} ratio. The offspring counts are in the table. What is the chi-square (χ²) value?`,
-        table: { head: ["Phenotype", "Observed"], rows: labels.map((l, k) => [l, obs[k]]) },
+        table: { head: ["Phenotype", "Observed"], rows: labels.map((l, k) => [l, obs[k]!]) },
         value: chi,
         tol: 0.02,
         format: (x) => sigfig(x, 3),
-        distractors: [obs.reduce((acc, o, k) => acc + (o - e2[k]) ** 2 / o, 0), obs.reduce((acc, o, k) => acc + Math.abs(o - e2[k]) / e2[k], 0), chi * df],
+        distractors: [obs.reduce((acc, o, k) => acc + (o - e2[k]!) ** 2 / o, 0), obs.reduce((acc, o, k) => acc + Math.abs(o - e2[k]!) / e2[k]!, 0), chi * df],
         explanation: `Expected (total ${total}): ${e2.map((e) => sigfig(e, 4)).join(", ")}. χ² = Σ(O − E)²/E = ${sigfig(chi, 3)}. With ${df} degree${df > 1 ? "s" : ""} of freedom the critical value at p = 0.05 is ${crit}, so we ${chi > crit ? "reject" : "fail to reject"} the expected ratio.`,
       };
     }, 2),

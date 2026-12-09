@@ -65,8 +65,8 @@ function curveFor(rand: Rng, shape: Shape): number[] {
   }
   // Irregular gaps and peak heights that never form a steadily growing series (that would look propagated).
   const hs = Array.from({ length: 4 }, () => int(rand, 5, 11));
-  if (hs.every((h, i) => i === 0 || h > hs[i - 1])) hs.reverse();
-  if (hs[3] >= Math.max(...hs.slice(0, 3))) hs[3] = int(rand, 3, Math.max(4, Math.min(...hs.slice(0, 3))));
+  if (hs.every((h, i) => i === 0 || h > hs[i - 1]!)) hs.reverse();
+  if (hs[3]! >= Math.max(...hs.slice(0, 3))) hs[3] = int(rand, 3, Math.max(4, Math.min(...hs.slice(0, 3))));
   const out: number[] = [0];
   for (const h of hs) out.push(Math.round(h * 0.5), h, Math.round(h * 0.4), ...Array.from({ length: int(rand, 1, 5) }, () => 0));
   return out;
@@ -382,11 +382,11 @@ export default defineBank({
       if (mode === 1) {
         const ve = pick(rand, [0.85, 0.9, 0.93, 0.95, 0.97]);
         const vc = hit / ve;
-        return { prompt: `${dis[0].toUpperCase() + dis.slice(1)} has R₀ = ${r0}, and the vaccine is ${Math.round(ve * 100)}% effective. What vaccination coverage is needed to reach herd immunity?`, value: vc * 100, unit: "%", tol: 0.01, format: (x) => (x > 100 ? `${sigfig(x, 3)}% (more than everyone!)` : `${sigfig(x, 3)}%`), distractors: [hit * 100, hit * ve * 100, (1 / r0 / ve) * 100], explanation: `HIT = 1 − 1/${r0} = ${pct(hit)}. Coverage = HIT ÷ VE = ${pct(hit)} ÷ ${ve} = ${sigfig(vc * 100, 3)}%.${vc > 1 ? " That's over 100%, so vaccination alone can't reach herd immunity with this vaccine." : ""}` };
+        return { prompt: `${dis.charAt(0).toUpperCase() + dis.slice(1)} has R₀ = ${r0}, and the vaccine is ${Math.round(ve * 100)}% effective. What vaccination coverage is needed to reach herd immunity?`, value: vc * 100, unit: "%", tol: 0.01, format: (x) => (x > 100 ? `${sigfig(x, 3)}% (more than everyone!)` : `${sigfig(x, 3)}%`), distractors: [hit * 100, hit * ve * 100, (1 / r0 / ve) * 100], explanation: `HIT = 1 − 1/${r0} = ${pct(hit)}. Coverage = HIT ÷ VE = ${pct(hit)} ÷ ${ve} = ${sigfig(vc * 100, 3)}%.${vc > 1 ? " That's over 100%, so vaccination alone can't reach herd immunity with this vaccine." : ""}` };
       }
       const imm = pick(rand, [0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]);
       const R = r0 * (1 - imm);
-      return { prompt: `${dis[0].toUpperCase() + dis.slice(1)} has R₀ = ${r0}. If ${Math.round(imm * 100)}% of the population is immune, what is the effective reproduction number R?`, value: R, tol: 0.01, format: (x) => sigfig(x, 3), distractors: [r0 * imm, r0 - imm, r0 / (1 - imm)], explanation: `R = R₀ × (fraction susceptible) = ${r0} × ${sigfig(1 - imm, 2)} = ${sigfig(R, 3)}. ${R > 1 ? "R > 1, so the outbreak can grow." : "R < 1, so the outbreak will shrink."}` };
+      return { prompt: `${dis.charAt(0).toUpperCase() + dis.slice(1)} has R₀ = ${r0}. If ${Math.round(imm * 100)}% of the population is immune, what is the effective reproduction number R?`, value: R, tol: 0.01, format: (x) => sigfig(x, 3), distractors: [r0 * imm, r0 - imm, r0 / (1 - imm)], explanation: `R = R₀ × (fraction susceptible) = ${r0} × ${sigfig(1 - imm, 2)} = ${sigfig(R, 3)}. ${R > 1 ? "R > 1, so the outbreak can grow." : "R < 1, so the outbreak will shrink."}` };
     }),
     gen("frequency", "rates", "Rates and proportions", (rand) => {
       const mode = int(rand, 0, 6);

@@ -10,7 +10,7 @@ import type { Rng } from "../types.ts";
 const AAS = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
 const B = "UCAG";
 const CODE: Record<string, string> = {};
-for (let i = 0; i < 64; i++) CODE[B[i >> 4] + B[(i >> 2) & 3] + B[i & 3]] = AAS[i];
+for (let i = 0; i < 64; i++) CODE[B[i >> 4]! + B[(i >> 2) & 3]! + B[i & 3]!] = AAS[i]!;
 const THREE: Record<string, string> = { A: "Ala", R: "Arg", N: "Asn", D: "Asp", C: "Cys", Q: "Gln", E: "Glu", G: "Gly", H: "His", I: "Ile", L: "Leu", K: "Lys", M: "Met", F: "Phe", P: "Pro", S: "Ser", T: "Thr", W: "Trp", Y: "Tyr", V: "Val" };
 const SENSE = Object.keys(CODE).filter((c) => CODE[c] !== "*" && c !== "AUG");
 const STOPS = ["UAA", "UAG", "UGA"];
@@ -21,8 +21,8 @@ function translate(rna: string): string {
   const out: string[] = [];
   for (let i = start; i + 3 <= rna.length; i += 3) {
     const aa = CODE[rna.slice(i, i + 3)];
-    if (aa === "*") break;
-    out.push(THREE[aa]);
+    if (aa === undefined || aa === "*") break;
+    out.push(THREE[aa] ?? aa);
   }
   return out.join("-");
 }
@@ -66,7 +66,7 @@ function choose(n: number, k: number): number {
 
 function threePointData(rand: Rng) {
   const letters = shuffle(["A", "B", "C"], rand);
-  const [x, y, z] = letters; // true order x–y–z
+  const [x, y, z] = letters as [string, string, string]; // true order x–y–z
   const N = pick(rand, [1000, 2000]);
   const d1 = pick(rand, [0.06, 0.08, 0.1, 0.12, 0.15, 0.18, 0.2]);
   const d2 = pick(rand, [0.05, 0.07, 0.09, 0.11, 0.14, 0.16]);
@@ -77,7 +77,7 @@ function threePointData(rand: Rng) {
   const par = N - s1 - s2 - dco;
   const split = (n: number) => {
     const a = Math.round(n * (0.45 + rand() * 0.1));
-    return [a, n - a];
+    return [a, n - a] as const;
   };
   // Parental haplotype: true = dominant allele.
   const h1: Record<string, boolean> = { [x]: rand() < 0.5, [y]: rand() < 0.5, [z]: rand() < 0.5 };
@@ -374,7 +374,7 @@ export default defineBank({
         const parts: string[] = [];
         const label: string[] = [];
         letters.forEach((L, k) => {
-          const [p0, p1, p2] = offspring(pa[k], pb[k]);
+          const [p0, p1, p2] = offspring(pa[k]!, pb[k]!);
           const w = want[k];
           const p = w === "dom" ? p1 + p2 : w === "rec" ? p0 : w === "het" ? p1 : 1;
           v *= p;
@@ -382,7 +382,7 @@ export default defineBank({
           if (w !== "any") parts.push(fraction(p));
         });
         if (v === 0 || v === 1) continue;
-        const pg = (gs: G[]) => gs.map((g, k) => geno(g, letters[k])).join("");
+        const pg = (gs: G[]) => gs.map((g, k) => geno(g, letters[k]!)).join("");
         return {
           prompt: `Genes ${letters.join(", ")} assort independently, with complete dominance. In the cross ${pg(pa)} × ${pg(pb)}, what fraction of offspring are ${label.join("")}? (_ means either allele.)`,
           value: v,
@@ -434,7 +434,7 @@ export default defineBank({
           tol: 0.005,
           format: (x) => fraction(x),
           distractors: [...others, 9 / 16, 3 / 16, 1 / 16, 1 / 4],
-          explanation: `${e.name[0].toUpperCase() + e.name.slice(1)}${dihybrid ? ` gives a ${e.ratio} ratio in a dihybrid cross` : ""}. Offspring: ${e.phenos.map((p) => `${p} ${fraction(probs[p] ?? 0)}`).join(", ")}. So ${target} = ${fraction(v)}.`,
+          explanation: `${e.name.charAt(0).toUpperCase() + e.name.slice(1)}${dihybrid ? ` gives a ${e.ratio} ratio in a dihybrid cross` : ""}. Offspring: ${e.phenos.map((p) => `${p} ${fraction(probs[p] ?? 0)}`).join(", ")}. So ${target} = ${fraction(v)}.`,
         };
       }
     }),
@@ -485,7 +485,7 @@ export default defineBank({
       const ask = rand() < 0.6 ? "gametes" : "zygotes";
       const v = ask === "gametes" ? 2 ** n : 4 ** n;
       return {
-        prompt: `${org[0].toUpperCase() + org.slice(1)} has 2n = ${n2}. Ignoring crossing over, how many different ${ask === "gametes" ? "chromosome combinations can independent assortment produce in its gametes" : "zygote chromosome combinations can two such parents produce (independent assortment plus random fertilization)"}?`,
+        prompt: `${org.charAt(0).toUpperCase() + org.slice(1)} has 2n = ${n2}. Ignoring crossing over, how many different ${ask === "gametes" ? "chromosome combinations can independent assortment produce in its gametes" : "zygote chromosome combinations can two such parents produce (independent assortment plus random fertilization)"}?`,
         value: v,
         sig: 4,
         tol: 0.001,
@@ -558,7 +558,7 @@ export default defineBank({
         return { prompt: `Pure-breeding lines differing in ${trait} are crossed and the F₁ is self-crossed. Of ${total.toLocaleString("en-US")} F₂ plants, ${ext} match the low parent's value. Assuming additive genes of equal effect, how many genes are involved?`, value: n, tol: 0.001, format: (x) => sigfig(x, 3), distractors: [n * 2, n + 1, Math.max(1, n - 1)], explanation: `Fraction like one parent = ${ext}/${total} = 1/${4 ** n} = (1/4)ⁿ, so n = ${n}.` };
       }
       if (mode === 0) return { prompt: `Two pure-breeding lines differing in ${trait} (an additive trait) are crossed, and the F₁ is self-crossed. 1 in ${4 ** n} F₂ plants is as extreme as one parent. How many genes control the trait?`, value: n, tol: 0.001, format: (x) => sigfig(x, 3), distractors: [n * 2, 2 * n + 1, n + 1], explanation: `The fraction like one parent is (1/4)ⁿ. 4ⁿ = ${4 ** n} → n = ${n}.` };
-      return { prompt: `${trait[0].toUpperCase() + trait.slice(1)} is controlled by ${n} additive genes, each with two alleles. How many phenotype classes appear in the F₂ of a cross between the two extreme pure lines?`, value: 2 * n + 1, tol: 0.001, format: (x) => sigfig(x, 3), distractors: [2 ** n, 3 ** n, 2 * n], explanation: `Plants can carry 0 to ${2 * n} contributing alleles: 2n + 1 = ${2 * n + 1} classes.` };
+      return { prompt: `${trait.charAt(0).toUpperCase() + trait.slice(1)} is controlled by ${n} additive genes, each with two alleles. How many phenotype classes appear in the F₂ of a cross between the two extreme pure lines?`, value: 2 * n + 1, tol: 0.001, format: (x) => sigfig(x, 3), distractors: [2 ** n, 3 ** n, 2 * n], explanation: `Plants can carry 0 to ${2 * n} contributing alleles: 2n + 1 = ${2 * n + 1} classes.` };
     }),
     gen("dna", "chargaff", "Chargaff's rules", (rand) => {
       const [base, pct] = [pick(rand, ["A", "T", "G", "C"] as const), pick(rand, [12, 15, 18, 21, 23, 27, 29, 31, 34, 36])];
@@ -601,7 +601,7 @@ export default defineBank({
       const wrong1 = translate(compDNA(rna).replace(/T/g, "U").replace(/^UAC/, "AUG"));
       const mutate = () => {
         const j = int(rand, 1, k);
-        const alt = pick(rand, SENSE.filter((c) => CODE[c] !== CODE[body[j - 1]]));
+        const alt = pick(rand, SENSE.filter((c) => CODE[c] !== CODE[body[j - 1]!]));
         return translate("AUG" + body.map((c, i) => (i === j - 1 ? alt : c)).join("") + "UAA");
       };
       const ds = [shift, wrong1, mutate(), mutate(), ans.split("-").slice(0, -1).join("-") + "-Stop"];
