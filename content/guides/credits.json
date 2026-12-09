@@ -195,17 +195,17 @@
   "name": "circ-timing",
   "file": "Flip flop mandal ve flip-flop zaman cizelgesi tr.svg",
   "license": "free",
-  "author": "O\u011fuz Ergin",
+  "author": "Oğuz Ergin",
   "ext": "png",
   "source": "https://commons.wikimedia.org/wiki/File:Flip_flop_mandal_ve_flip-flop_zaman_cizelgesi_tr.svg"
  },
  "dd-epi-curve": {
   "name": "dd-epi-curve",
-  "file": "Suomen koronavirusepidemian 1 aalto kev\u00e4t 2020 kasvu ja hiipumisluvut 1.svg",
+  "file": "Suomen koronavirusepidemian 1 aalto kevät 2020 kasvu ja hiipumisluvut 1.svg",
   "license": "free",
   "author": "Merikanto",
   "ext": "png",
-  "source": "https://commons.wikimedia.org/wiki/File:Suomen_koronavirusepidemian_1_aalto_kev\u00e4t_2020_kasvu_ja_hiipumisluvut_1.svg"
+  "source": "https://commons.wikimedia.org/wiki/File:Suomen_koronavirusepidemian_1_aalto_kevät_2020_kasvu_ja_hiipumisluvut_1.svg"
  },
  "dp-aquifer": {
   "name": "dp-aquifer",
@@ -299,7 +299,7 @@
   "name": "genes-pedigree",
   "file": "KE-Family pedigree 01-fr.png",
   "license": "Cc-by-sa-3.0",
-  "author": "Kuebi = Armin K\u00fcbelbeck",
+  "author": "Kuebi = Armin Kübelbeck",
   "ext": "png",
   "source": "https://commons.wikimedia.org/wiki/File:KE-Family_pedigree_01-fr.png"
  },
@@ -393,11 +393,11 @@
  },
  "rm-thin-section": {
   "name": "rm-thin-section",
-  "file": "Thin section scan crossed polarizers Siilinj\u00e4rvi R636-105.90 edit.jpg",
+  "file": "Thin section scan crossed polarizers Siilinjärvi R636-105.90 edit.jpg",
   "license": "free",
   "author": "kallerna",
   "ext": "jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Thin_section_scan_crossed_polarizers_Siilinj\u00e4rvi_R636-105.90_edit.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Thin_section_scan_crossed_polarizers_Siilinjärvi_R636-105.90_edit.jpg"
  },
  "rs-energy-balance": {
   "name": "rs-energy-balance",
@@ -595,7 +595,7 @@
   "name": "ap-lung-volumes",
   "file": "Lung Volumes And Capacities en.svg",
   "license": "free",
-  "author": "'''M\u2022Komorniczak -talk-M.Komorniczak/Licensing",
+  "author": "'''M•Komorniczak -talk-M.Komorniczak/Licensing",
   "ext": "png",
   "source": "https://commons.wikimedia.org/wiki/File:Lung_Volumes_And_Capacities_en.svg"
  },
@@ -611,7 +611,7 @@
   "name": "dp-hydrograph",
   "file": "Unit hydrograph.svg",
   "license": "cc-by-2.5",
-  "author": "Stanislav Hor\u00e1\u010dek (Strepon)",
+  "author": "Stanislav Horáček (Strepon)",
   "ext": "png",
   "source": "https://commons.wikimedia.org/wiki/File:Unit_hydrograph.svg"
  },
@@ -662,5 +662,189 @@
   "author": "Wikimedia Commons",
   "ext": "png",
   "source": "https://commons.wikimedia.org/wiki/File:Logic-gate-index.png"
+ },
+ "wq-banded-coral-shrimp": {
+  "name": "wq-banded-coral-shrimp",
+  "file": "Stenopus Hispidus.jpg",
+  "license": "free",
+  "author": "Esquilo",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Stenopus_Hispidus.jpg"
+ },
+ "wq-butterflyfish": {
+  "name": "wq-butterflyfish",
+  "file": "Raccoon butterflyfish, Chaetodon lunula.jpg",
+  "license": "free",
+  "author": "Brian Gratwicke",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Raccoon_butterflyfish,_Chaetodon_lunula.jpg"
+ },
+ "wq-crown-of-thorns": {
+  "name": "wq-crown-of-thorns",
+  "file": "Acanthaster planci under coral.jpeg",
+  "license": "free",
+  "author": "© Anne Hoggett",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Acanthaster_planci_under_coral.jpeg"
+ },
+ "wq-fleshy-algae": {
+  "name": "wq-fleshy-algae",
+  "file": "Colonie de dictyote (Dictyota dichotoma) dans un récif artificiel (Ifremer 00700-81255 - 33536).jpg",
+  "license": "free",
+  "author": "Olivier Dugornay",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Colonie_de_dictyote_(Dictyota_dichotoma)_dans_un_r%C3%A9cif_artificiel_(Ifremer_00700-81255_-_33536).jpg"
+ },
+ "wq-grouper": {
+  "name": "wq-grouper",
+  "file": "Plectropomus leopardus 326868772.jpg",
+  "license": "free",
+  "author": "portioid",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Plectropomus_leopardus_326868772.jpg"
+ },
+ "wq-hard-coral": {
+  "name": "wq-hard-coral",
+  "file": "Acropora cervicornis (Staghorn Coral - Haiti).jpg",
+  "license": "free",
+  "author": "Nhobgood (talk · contribs) Nick Hobgood",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Acropora_cervicornis_(Staghorn_Coral_-_Haiti).jpg"
+ },
+ "wq-lobster": {
+  "name": "wq-lobster",
+  "file": "Langosta común del Caribe (Panulirus argus), San Pedro, Belice, 2025-12-17, DD 165.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Langosta_com%C3%BAn_del_Caribe_(Panulirus_argus),_San_Pedro,_Belice,_2025-12-17,_DD_165.jpg"
+ },
+ "wq-diadema": {
+  "name": "wq-diadema",
+  "file": "Erizo de lima (Diadema antillarum), Madeira, Portugal, 2019-05-30, DD 09.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Erizo_de_lima_(Diadema_antillarum),_Madeira,_Portugal,_2019-05-30,_DD_09.jpg"
+ },
+ "wq-moray": {
+  "name": "wq-moray",
+  "file": "Green Moray Eel (Gymnothorax funebris), Cozumel.jpg",
+  "license": "free",
+  "author": "P.Lindgren",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Green_Moray_Eel_(Gymnothorax_funebris),_Cozumel.jpg"
+ },
+ "wq-parrotfish": {
+  "name": "wq-parrotfish",
+  "file": "Pez loro (Sparisoma viride), San Pedro, Belice, 2025-12-18, DD 12.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pez_loro_(Sparisoma_viride),_San_Pedro,_Belice,_2025-12-18,_DD_12.jpg"
+ },
+ "wq-pencil-urchin": {
+  "name": "wq-pencil-urchin",
+  "file": "Eucidaris tribuloides (Slate-pencil Urchin).jpg",
+  "license": "free",
+  "author": "Nhobgood (talk) Nick Hobgood",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eucidaris_tribuloides_(Slate-pencil_Urchin).jpg"
+ },
+ "wq-sea-cucumber": {
+  "name": "wq-sea-cucumber",
+  "file": "Pepino de mar (Holothuria atra), Anilao, Filipinas, 2023-08-23, DD 155.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pepino_de_mar_(Holothuria_atra),_Anilao,_Filipinas,_2023-08-23,_DD_155.jpg"
+ },
+ "wq-snapper": {
+  "name": "wq-snapper",
+  "file": "Pargo de rayas azules (Lutjanus kasmira), mar Rojo, Egipto, 2023-04-17, DD 33.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pargo_de_rayas_azules_(Lutjanus_kasmira),_mar_Rojo,_Egipto,_2023-04-17,_DD_33.jpg"
+ },
+ "wq-sponge": {
+  "name": "wq-sponge",
+  "file": "Esponja barril (Xestospongia muta), San Pedro, Belice, 2025-12-18, DD 26.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Esponja_barril_(Xestospongia_muta),_San_Pedro,_Belice,_2025-12-18,_DD_26.jpg"
+ },
+ "wq-sweetlips": {
+  "name": "wq-sweetlips",
+  "file": "Plectorhinchus chaetodonoides.JPG",
+  "license": "free",
+  "author": "Jens Petersen",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Plectorhinchus_chaetodonoides.JPG"
+ },
+ "wq-triton": {
+  "name": "wq-triton",
+  "file": "Charonia tritonis a1.jpg",
+  "license": "free",
+  "author": "MerlinCharon",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Charonia_tritonis_a1.jpg"
+ },
+ "wq-barramundi-cod": {
+  "name": "wq-barramundi-cod",
+  "file": "Cromileptes altivelis - Paddelbarsch - Panther grouper.jpg",
+  "license": "free",
+  "author": "Raimond Spekking",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cromileptes_altivelis_-_Paddelbarsch_-_Panther_grouper.jpg"
+ },
+ "wq-bumphead-parrotfish": {
+  "name": "wq-bumphead-parrotfish",
+  "file": "Bumphead parrotfish (Bolbometopon muricatum) (49509140173).jpg",
+  "license": "free",
+  "author": "Rickard Zerpe",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bumphead_parrotfish_(Bolbometopon_muricatum)_(49509140173).jpg"
+ },
+ "wq-giant-clam": {
+  "name": "wq-giant-clam",
+  "file": "Giant clam (Tridacna gigas) Michaelmas Cay.jpg",
+  "license": "free",
+  "author": "Charles J. Sharp",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Giant_clam_(Tridacna_gigas)_Michaelmas_Cay.jpg"
+ },
+ "wq-humphead-wrasse": {
+  "name": "wq-humphead-wrasse",
+  "file": "Pez Napoleón (Cheilinus undulatus), mar Rojo, Egipto, 2023-04-18, DD 13.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pez_Napole%C3%B3n_(Cheilinus_undulatus),_mar_Rojo,_Egipto,_2023-04-18,_DD_13.jpg"
+ },
+ "wq-flamingo-tongue": {
+  "name": "wq-flamingo-tongue",
+  "file": "Caracol lengua de flamenco (Cyphoma gibbosum), San Pedro, Belice, 2025-12-17, DD 77.jpg",
+  "license": "free",
+  "author": "Diego Delso",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Caracol_lengua_de_flamenco_(Cyphoma_gibbosum),_San_Pedro,_Belice,_2025-12-17,_DD_77.jpg"
+ },
+ "wq-gorgonia": {
+  "name": "wq-gorgonia",
+  "file": "Gorgonia ventalina - purple sea fan - Bay of Pigs - Cuba.jpg",
+  "license": "free",
+  "author": "Tisquesusa",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gorgonia_ventalina_-_purple_sea_fan_-_Bay_of_Pigs_-_Cuba.jpg"
+ },
+ "wq-nassau-grouper": {
+  "name": "wq-nassau-grouper",
+  "file": "Nassau Grouper, Epinephelus striatus Americanfoodgam00jord 0535.jpg",
+  "license": "free",
+  "author": "Unknown author",
+  "ext": "jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Nassau_Grouper,_Epinephelus_striatus_Americanfoodgam00jord_0535.jpg"
  }
 }
