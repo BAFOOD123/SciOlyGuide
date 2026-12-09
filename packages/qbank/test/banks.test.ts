@@ -105,7 +105,7 @@ describe.each(BANKS.map((b) => [b.event, b] as const))("%s bank", (_event, bank)
         }
         if (prompts.size < 10) problems.push(`${g.id}: only ${prompts.size} distinct prompts in 150 seeds`);
       }
-      expect(problems.slice(0, 20)).toEqual([]);
+      expect(problems.slice(0, 40)).toEqual([]);
     });
   }
 });

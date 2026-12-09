@@ -68,7 +68,7 @@ export function parseNumber(input: string): number {
   let s = input.trim().toLowerCase();
   if (!s) return NaN;
   s = s.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => "^" + [...m].map((c) => UNSUP[c] ?? c).join(""));
-  s = s.replace(/−/g, "-").replace(/,/g, "").replace(/\s+/g, "");
+  s = s.replace(/−/g, "-").replace(/,/g, "").replace(/\s+/g, "").replace(/^(-?)\$/, "$1");
   s = s.replace(/(\d)(?:×|x|\*|·)10\^?\(?(-?\d+)\)?/, "$1e$2");
   s = s.replace(/^10\^\(?(-?\d+)\)?/, "1e$1");
   const frac = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/);

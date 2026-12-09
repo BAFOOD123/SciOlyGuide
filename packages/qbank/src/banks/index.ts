@@ -3,8 +3,10 @@ import type { Bank, Question } from "../types.ts";
 import { catalogOf, type Catalog } from "../catalog.ts";
 import { materialize, parseGeneratedId } from "../quiz.ts";
 import anatomy from "./anatomy-physiology.ts";
+import circuitLab from "./circuit-lab.ts";
+import thermo from "./thermodynamics.ts";
 
-export const BANKS: readonly Bank[] = [anatomy];
+export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo];
 
 const BY_EVENT = new Map(BANKS.map((b) => [b.event, b]));
 const BY_ID = new Map<string, Question>();

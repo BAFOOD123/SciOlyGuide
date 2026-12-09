@@ -202,6 +202,7 @@ export function poolSize(banks: readonly Bank[], config: Omit<QuizConfig, "count
   let authored = 0;
   let generators = 0;
   for (const b of banks) {
+    if (config.events.length && !config.events.includes(b.event)) continue;
     const p = poolFor(b, config);
     authored += p.authored.length;
     generators += p.generators.length;
