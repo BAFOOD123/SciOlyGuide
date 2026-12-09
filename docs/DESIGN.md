@@ -3,8 +3,9 @@
 > Status: v0.2 · Season target: 2026–27 (the "2027" season)
 >
 > **Decisions so far:** free web app · Division C first · per-student accounts that save
-> progress · online-first (autosave with retry; full offline mode deferred) · Codebusters first.
-> See the root README for what has shipped.
+> progress · online-first (autosave with retry; full offline mode deferred). All 23 Division C
+> events have shipped (study guide + question bank + per-event tools); Codebusters and Rocks and
+> Minerals have deep custom workspaces. See the root README for what has shipped.
 
 ## 1. What we're building
 
@@ -257,24 +258,25 @@ SciOlyGuide/
 - [x] Cipher engine for all 11 Div C types, deterministic and test-verified (`packages/codebusters`)
 - [x] Accounts, autosave/resume, per-cipher stats, timed question, mock tests, learn guides
 
-**Phase 1b (in progress)**
+**Phase 1b (shipped)**
 - [x] Home page with event picker, conflict-block warnings and per-event navigation
-- [x] Rocks and Minerals: 92 specimens, 21 question skills, practice, station tests, flashcards, gallery, reference
+- [x] Rocks and Minerals: 129 specimens, 21 question skills, photo ID, practice, station tests, flashcards, gallery, reference
 
-**Phase 1c: more events, one per major archetype**
-Choose events that test the module system from different angles:
+**Phase 1c: one event per major archetype (shipped)**
 1. ~~**Codebusters** (cipher)~~ ✅
-2. ~~**Rocks and Minerals** (identification)~~ ✅ (property-based ID; photo ID needs a licensed image set)
-3. **Circuit Lab** or **Astronomy** (calculation): template generator plus formula sheet
-4. **Anatomy & Physiology** (knowledge): study guide, flashcards, mock test
+2. ~~**Rocks and Minerals** (identification)~~ ✅ (property-based ID + photo ID from Wikimedia Commons)
+3. ~~**Astronomy / Circuit Lab / Chemistry** (calculation)~~ ✅ seeded worked-problem generators + guides
+4. ~~**Anatomy & Physiology** (knowledge)~~ ✅ question bank + labeled-diagram drills + guide
 
 Offline study packs are deferred: the app is online-first with autosave that retries when the connection drops.
 
-**Phase 2: Breadth.** Every non-build event gets a study guide and a practice bank. Add the
-LLM pipeline and the review queue.
+**Phase 2: Breadth (shipped).** All 23 events have a study guide and a practice bank
+(`packages/qbank`, 2,300+ authored questions + 200+ generators). An LLM authoring pipeline and
+a public review queue (question reports) remain future work.
 
-**Phase 3: Build events and teams.** Score calculators, trial loggers, coach dashboards,
-conflict-block-aware rosters.
+**Phase 3: Build events and teams (shipped).** The seven build events have score calculators,
+design calculators and trial logs (`apps/web/src/components/tools`). Teams, rosters and
+conflict-block-aware assignments are in place; richer coach dashboards remain future work.
 
 **Phase 4: Community.** Contributor and reviewer roles, question reports and fixes, and
 partner tournaments publishing tests directly into the app.

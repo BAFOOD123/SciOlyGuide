@@ -37,7 +37,15 @@ const globals = readFileSync(resolve(web, "src/app/globals.css"), "utf8").replac
 const cssSrc = readFileSync(resolve(here, "demo.css"), "utf8").replace("/*__GLOBALS__*/", globals);
 const css = (await postcss([tailwind({ base: web, optimize: true })]).process(cssSrc, { from: resolve(here, "demo.css") })).css;
 
-const code = js.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+// Question-bank figures use absolute "/guides/…" paths (correct for the Next
+// app served at root); make them relative so they resolve when the demo is
+// served from its own directory. The configurable __SOG_* bases already emit
+// relative "guides/"/"specimens/"/"anatomy/" for guide and specimen images.
+const code = js.outputFiles[0].text
+  .replaceAll("/guides/", "guides/")
+  .replaceAll("/specimens/", "specimens/")
+  .replaceAll("/anatomy/", "anatomy/")
+  .replace(/<\/script/gi, "<\\/script");
 const html = `<meta charset="utf-8">
 <title>SciOlyGuide</title>
 <meta name="claude:viewport-fit-sides" content="cover">

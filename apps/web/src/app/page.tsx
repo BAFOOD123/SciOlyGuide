@@ -4,20 +4,28 @@ import { getUser } from "@/lib/auth";
 
 const FEATURES = [
   {
+    title: "All 23 Division C events",
+    body: "Every 2027 event has a researched study guide, topic practice, timed tests and its own tools. Choose the events you compete in — with conflict-block warnings — and your home page tracks each one.",
+  },
+  {
+    title: "Practice that mirrors the test",
+    body: "Thousands of checked questions plus worked-problem generators that never run out. Every question shows the answer and an explanation. Take timed tests under tournament conditions with a shareable code, and a mistakes list that clears as you master it.",
+  },
+  {
     title: "Codebusters: every 2027 cipher",
-    body: "Unlimited fresh puzzles for all 11 Division C cipher types, including the new Homophonic. The workspace fills in repeated letters and gives you a frequency table, trigraph decoder and column arranger. Switch to paper mode to practice without them.",
+    body: "Unlimited fresh puzzles for all 11 Division C cipher types, including Homophonic. The workspace fills repeated letters and gives you a frequency table, trigraph decoder and column arranger — or switch to paper mode. Scored two free errors, then −100 each.",
   },
   {
-    title: "Scored like the tournament",
-    body: "Two free errors, then −100 each. The timed question earns a bonus, special bonus questions count, and the 50-minute mock tests are built for Regionals or States.",
+    title: "Rocks and Minerals: 129 specimens",
+    body: "Identify specimens from real photos and their properties, take timed station-rotation tests, review with spaced-repetition flashcards, and browse a full property sheet for every rock and mineral on the official 2027 list.",
   },
   {
-    title: "Rocks and Minerals, all 92 specimens",
-    body: "Identify specimens from their properties, take timed station-rotation tests, review with spaced-repetition flashcards, and browse a full property sheet for every rock and mineral on the official list.",
+    title: "Build events, by the numbers",
+    body: "Boomilever, Hovercraft, Electric Vehicle, Wright Stuff, Ping-Pong Parachute, Mission Possible and Engineering CAD get score calculators, design calculators and trial logs — the math you actually need at the build table, on your phone.",
   },
   {
     title: "Your events, your progress",
-    body: "Choose the events you compete in, with conflict-block warnings. Your home page tracks each one, and everything saves to your account.",
+    body: "Daily goals, bookmarks, a streak heatmap and a focus list that points you at your weakest topics. Coaches can set team assignments. Everything saves to your account, and it's completely free.",
   },
 ];
 
@@ -31,15 +39,15 @@ export default async function Home() {
           The Science Olympiad study guide that <span className="text-brand-600">trains you for the event</span>.
         </h1>
         <p className="text-lg text-zinc-600 dark:text-zinc-400">
-          Each event gets tools built around how it&apos;s actually competed. Codebusters and Rocks and Minerals are live now, and the rest of the
-          Division C events are on the way.
+          All 23 Division C events, each with a researched study guide, unlimited practice, timed tests and tools built around how the event is
+          actually scored. Free, and made by competitors.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/signup" className="btn btn-primary px-6 py-3 text-base">
             Create a free account
           </Link>
-          <Link href="/signin" className="btn btn-secondary px-6 py-3 text-base">
-            Sign in
+          <Link href="/events" className="btn btn-secondary px-6 py-3 text-base">
+            Browse the events
           </Link>
         </div>
       </section>
@@ -76,8 +84,19 @@ export default async function Home() {
         ))}
       </section>
 
-      <section className="text-center text-sm text-zinc-500">
-        Coming next: Anatomy and Physiology, Circuit Lab, Astronomy, and the rest of the Division C events.
+      <section className="mx-auto max-w-2xl space-y-4 text-center">
+        <h2 className="text-2xl font-bold tracking-tight">Start with your events tonight</h2>
+        <p className="text-zinc-600 dark:text-zinc-400">
+          Pick the events you compete in and get a study plan, practice and tools for each one. No cost, no ads.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/signup" className="btn btn-primary px-6 py-3 text-base">
+            Create a free account
+          </Link>
+        </div>
+        <p className="pt-2 text-xs text-zinc-500">
+          A free, student-made study tool. Not affiliated with or endorsed by Science Olympiad, Inc. Official rules are at soinc.org.
+        </p>
       </section>
     </div>
   );

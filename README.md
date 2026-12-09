@@ -1,82 +1,96 @@
 # SciOlyGuide
 
-A **free** Science Olympiad study app for **Division C** students. Every event page is built
-around how that event is actually competed. **Codebusters and Rocks and Minerals are live**; the
-other Div C events are next.
+A **free** Science Olympiad study app for **Division C** students (2026–27 season). Every one of the
+**23 events** has a researched study guide, a practice question bank, timed tests and tools built
+around how that event is actually scored. Codebusters and Rocks and Minerals add deep, event-specific
+workspaces on top of that.
+
+By the numbers: **23 events**, **2,300+ authored and checked questions**, **200+ worked-problem
+generators**, **11 Codebusters cipher types**, and **129 Rocks and Minerals specimens** with real
+photos.
 
 ## Home: choose your events
 
-Students pick the events they compete in from all 23 Division C events. The list is grouped by the
-official 2027 categories and shows Science Olympiad's own short descriptions. Choices save to the
-account and drive the header navigation. If two chosen events share a 2027 national conflict block,
-the home page warns that one student can't compete in both. Events still in progress get an info
-page with the official description and a link to soinc.org.
+Students pick the events they compete in from all 23 Division C events, grouped by the official 2027
+categories with Science Olympiad's own short descriptions. If two chosen events share a 2027 national
+conflict block, the home page warns that one student can't compete in both. The dashboard tracks a
+daily goal, an activity heatmap, a streak, a "focus" list of your weakest topics, recent sessions and
+any team assignments. Coaches can create a team and assign practice sets.
+
+## The question bank (every event)
+
+- **21 event banks** (`packages/qbank/src/banks`) with **2,300+ original, hand-checked questions** and
+  **200+ seeded generators** that produce unlimited fresh worked problems (numeric answers graded with
+  a tolerance, figures and tables included). Nothing is scraped — every question is authored or
+  generated, with an explanation on each one.
+- **Three levels** (Regional / State / National) and **three formats** (multiple choice, free response,
+  mixed). Pick topics and level, or let it build a balanced set.
+- **Practice** (answer-and-explanation after every question), **timed tests** under tournament
+  conditions with a shareable code, and **unlimited** drilling with no repeats until the bank is
+  exhausted.
+- **Mistakes** auto-collect every question whose latest answer was wrong and clear as you re-learn
+  them; **bookmarks** (press B) keep questions to revisit. Both can be practiced as a set.
+- **Study guides** for all 23 events (`content/guides`, rendered to `apps/web/src/lib/guides.generated.ts`
+  at build time), with worked examples, diagrams and a table of contents.
+- **Build-event tools** (`apps/web/src/components/tools`): score calculators, design calculators
+  (Euler buckling, hovercraft cushion pressure, wheel-encoder counts, wing loading, parachute terminal
+  velocity, mechanical advantage, CAD part volume) and localStorage trial logs, for Boomilever,
+  Hovercraft, Electric Vehicle, Wright Stuff, Ping-Pong Parachute, Mission Possible and Engineering CAD.
+  The calculator physics mirrors the question-bank generators, so worked problems and tools agree.
+- **Anatomy and Physiology** also has labeled-diagram drills (respiratory, digestive, immune) alongside
+  its question bank.
 
 ## What's in Rocks and Minerals
 
-- **All 92 specimens** from the official Ward's kit list linked on soinc.org (52 minerals, 12 igneous,
-  18 sedimentary, 10 metamorphic). Each has hardness, specific gravity, streak, luster, color, crystal
-  system, cleavage/fracture, special tests, formation, uses and an ID tip (`packages/rocks-minerals`).
-- **Question generators** for 21 skills: identifying specimens from their properties (every
-  distractor is ruled out by at least one clue), hardness, streak, luster, cleavage, crystal system,
-  formulas, ores, special tests, ordering by hardness, rock classification, igneous texture and
-  composition, intrusive/extrusive pairs, parent rocks, metamorphic grade, depositional energy, plus
-  hand-written geology concept questions.
-- **Photo ID**, like scioly.rocks: 243 real specimen photos from Wikimedia Commons cover all 92
-  specimens, with two or three per specimen so you learn the variety, not one picture. You can
-  type the name or choose from look-alikes. There are three hints (category, key property, first
-  letter), and a follow-up property question after each photo, like a tournament station.
-  Weak specimens come up more often. Your mix-ups ("Topaz mistaken for Ulexite") are tracked,
-  and photo files have hashed names so the answer can't be read from the image URL.
-- **Specimen sheets with photos and a Wikipedia summary**. Every photo is credited to its author
-  and license (CC BY, CC BY-SA, CC0 or public domain), and there's a full
-  [credits page](apps/web/src/app/rocks-and-minerals/credits). The photo pipeline lives in
-  `packages/rocks-minerals/scripts/`.
-- **Practice sets** with instant feedback and the specimen sheet. Weak specimens come up more often.
-- **Station tests** in tournament format: one specimen per station, timed rotation you can't go
-  back from (or untimed), and multiple choice or written names.
-- **Flashcards** with Leitner spaced repetition (1, 3, 7, 21 days): photo → name, properties → name,
-  or name → properties.
-- **Specimen gallery** (search and filter, mastery dots) and **reference tables**: Mohs scale,
-  igneous texture × composition, sedimentary and metamorphic classification, Bowen's series and the
-  Wentworth grain-size scale.
+- **129 specimens** of the official 2027 National list (the first 92 numbered as on the Ward's kit).
+  Each has hardness, specific gravity, streak, luster, color, crystal system, cleavage/fracture,
+  special tests, formation, uses and an ID tip (`packages/rocks-minerals`).
+- **Question generators** for 21 skills: identifying specimens from their properties (every distractor
+  ruled out by at least one clue), hardness, streak, luster, cleavage, crystal system, formulas, ores,
+  special tests, ordering by hardness, rock classification, igneous texture and composition,
+  intrusive/extrusive pairs, parent rocks, metamorphic grade, depositional energy, plus hand-written
+  geology concept questions.
+- **Photo ID**, like scioly.rocks: real specimen photos from Wikimedia Commons, several per specimen so
+  you learn the variety, not one picture. Type the name or choose from look-alikes, with three hints
+  (category, key property, first letter) and a follow-up property question, like a tournament station.
+  Weak specimens come up more often, mix-ups are tracked, and photo files have hashed names so the
+  answer can't be read from the URL.
+- **Specimen sheets** with photos (each credited to its author and license — see the
+  [credits page](apps/web/src/app/rocks-and-minerals/credits)) and a Wikipedia summary, **practice
+  sets**, **station tests** (timed one-way rotation or untimed), **Leitner flashcards** (1/3/7/21 days),
+  a **specimen gallery** and **reference tables** (Mohs, igneous texture × composition, sedimentary and
+  metamorphic classification, Bowen's series, Wentworth grain-size scale).
 
 ## What's in Codebusters
 
 - **All 11 Division C cipher types for 2026–27**, generated fresh every time: Aristocrat
   (random/K1/K2/K3 + keyword questions), Patristocrat, Xenocrypt (Spanish, with Ñ), Baconian,
-  Fractionated Morse, Cryptarithm, Porta, Complete Columnar, Nihilist, Checkerboard, and the new
-  Homophonic. The 2027 removals (Hill, Affine, Atbash and Caesar for Div C) are not included.
-- **Official descriptions.** Each cipher's learn page explains it the way Science Olympiad's
-  Codebusters Overview (soinc.org) does, paraphrased with history notes and a source link.
-- **Solving workspace.** Type a letter once and it fills everywhere. Conflicts get flagged and
-  matching letters highlight. Assist tools: frequency table, plain→cipher alphabet, Baconian A/B
-  sorter, trigraph notes with live Morse decode, Polybius and Homophonic table builders, column
-  arranger, cryptarithm digit tracker. **Paper mode** turns off everything except the
-  resource-sheet references.
-- **Tournament scoring.** Two free errors, then −100 per error. Keyword and cryptarithm answers
-  must be exact. The timed question earns 2 points for each second under 10 minutes, and special
-  bonus questions earn 150/400/750. The constants live in one place:
-  `packages/codebusters/src/scoring.ts`.
-- **Timed question** mode and **50-minute mock tests** (Regional or State mix). Tests autosave and
-  auto-submit when time runs out, then show a full review.
-- **Accounts that save everything.** Username + password only (no email collected). Puzzles in
-  progress autosave and resume on any device. Each cipher tracks accuracy, median and best solve
-  time, and streaks, and the app recommends your weakest cipher.
+  Fractionated Morse, Cryptarithm, Porta, Complete Columnar, Nihilist, Checkerboard, and Homophonic.
+  The 2027 removals (Hill, Affine, Atbash, Caesar) are not included.
+- **Solving workspace.** Type a letter once and it fills everywhere, with conflict flagging and
+  match highlighting. Assist tools: frequency table, plain→cipher alphabet, Baconian A/B sorter,
+  trigraph notes with live Morse decode, Polybius and Homophonic table builders, column arranger,
+  cryptarithm digit tracker. **Paper mode** leaves only the resource-sheet references.
+- **Tournament scoring** (two free errors, then −100 each; timed-question and special bonuses), a
+  **timed question** mode, and **50-minute mock tests** (Regional or State mix) that autosave,
+  auto-submit and show a full review. Constants live in `packages/codebusters/src/scoring.ts`.
 
 ## Layout
 
 ```
 apps/web/                  Next.js 16 app (App Router, Tailwind 4, Drizzle + libSQL/SQLite)
+packages/qbank/            Universal question-bank engine: authored banks, seeded generators,
+                           quiz/scoring/stats, shareable tests (+ tests)
 packages/codebusters/      Pure-TS cipher engine: seeded generators, graders, scoring, guides (+ tests)
 packages/rocks-minerals/   Specimen data, seeded question generators, station tests, reference tables (+ tests)
 packages/schema/           Shared event/question types
+content/guides/            Per-event study guides (Markdown + figures) compiled at build time
 content/seasons/2027/      Event registry for the season
 docs/DESIGN.md             Overall framework design
 ```
 
-Puzzles are generated deterministically from `(type, options, seed)`. The browser never gets the
-answer: the server regenerates the puzzle from the stored seed to grade it.
+Questions and puzzles are generated deterministically from a seed. The browser never receives the
+answer to a generated item: the server regenerates it from the stored seed to grade it.
 
 ## Develop
 
@@ -90,9 +104,10 @@ npm run dev -w @sciolyguide/web # migrates local.db, then http://localhost:3000
 
 ## Demo build
 
-`npm run demo:build -w @sciolyguide/web` bundles the real Codebusters components into a single
-self-contained HTML file (`apps/web/demo/dist/sciolyguide-demo.html`). It has no server and no
-accounts; progress is kept in the browser. It's useful for showing the app without hosting it.
+`npm run demo:build -w @sciolyguide/web` bundles the real app components — the event hubs, the universal
+practice engine, Codebusters and Rocks and Minerals, and the build-event tools — into a single
+self-contained HTML file (`apps/web/demo/dist/sciolyguide-demo.html`). It has no server and no accounts;
+progress is kept in the browser. It's useful for showing the app without hosting it.
 
 ## Deploy (free)
 
