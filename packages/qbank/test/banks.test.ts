@@ -15,7 +15,7 @@ function checkQuestion(q: Question): string[] {
   if (q.explanation.trim().length < 12) errs.push("explanation too short");
   if (/\b(undefined|NaN|Infinity)\b/.test(q.prompt + q.explanation + q.correct.join() + (q.distractors ?? []).join()))
     errs.push("contains undefined/NaN/Infinity");
-  if (/\bimage\b|\bpictured\b|\bshown (below|above)\b|\bfigure\b/i.test(q.prompt) && !q.figure && !q.table)
+  if (/\b(?:this|the|following|each) (?:image|figure|photo|photograph|diagram|map|graph|chart|chromatogram|hydrograph|spectrum|micrograph)\b|\bpictured\b|\bshown (?:below|above)\b/i.test(q.prompt) && !q.figure && !q.table)
     errs.push("prompt mentions a figure but has none");
   switch (q.type) {
     case "mcq":
