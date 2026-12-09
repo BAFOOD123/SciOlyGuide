@@ -32,6 +32,17 @@ export function si(v: number, unit: string, sig = 3): string {
 /** Signed number with a real minus sign. */
 export const signed = (x: number, sig = 3) => (x < 0 ? `−${sigfig(-x, sig)}` : sigfig(x, sig));
 
+/** 0.1875 → "3/16" (exact for denominators up to `maxDen`; otherwise 3 sig figs). */
+export function fraction(x: number, maxDen = 256): string {
+  if (x === 0) return "0";
+  if (x === 1) return "1";
+  for (let d = 2; d <= maxDen; d++) {
+    const n = Math.round(x * d);
+    if (Math.abs(n / d - x) < 1e-9) return `${n}/${d}`;
+  }
+  return sigfig(x, 3);
+}
+
 /* ------------------------------ SVG schematics ------------------------------ */
 
 const S = 'stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"';

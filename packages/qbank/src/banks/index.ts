@@ -7,8 +7,9 @@ import circuitLab from "./circuit-lab.ts";
 import thermo from "./thermodynamics.ts";
 import chemLab from "./chemistry-lab.ts";
 import astronomy from "./astronomy.ts";
+import botany from "./botany.ts";
 
-export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo, chemLab, astronomy];
+export const BANKS: readonly Bank[] = [anatomy, circuitLab, thermo, chemLab, astronomy, botany];
 
 const BY_EVENT = new Map(BANKS.map((b) => [b.event, b]));
 const BY_ID = new Map<string, Question>();
