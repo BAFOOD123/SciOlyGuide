@@ -4,6 +4,7 @@
  * on this device (falls back to memory when storage is blocked).
  */
 import type { PuzzleSpec } from "@sciolyguide/codebusters";
+import type { AnswerRow, RunRow } from "@sciolyguide/qbank";
 
 export type Status = "active" | "solved" | "unsolved" | "revealed" | "skipped";
 
@@ -62,9 +63,12 @@ interface State {
   /** Newest first. */
   rmAnswers: { specimenId: string | null; skill: string; correct: boolean; guess?: string | null; at: number }[];
   cards: Record<string, { box: number; dueAt: number }>;
-  /** Anatomy & Physiology: finished quizzes and answered questions (newest first). */
-  anatomyRuns: { mode: "practice" | "test"; total: number; score: number; finishedAt: number }[];
-  anatomyAnswers: { topic: string; correct: boolean; at: number }[];
+  /** Universal question bank: finished runs and answered questions (newest first). */
+  qbRuns: RunRow[];
+  qbAnswers: AnswerRow[];
+  /** Bookmarked question ids. */
+  bookmarks: string[];
+  dailyGoal: number;
 }
 
 const EMPTY = (): State => ({
@@ -74,11 +78,13 @@ const EMPTY = (): State => ({
   rmSessions: {},
   rmAnswers: [],
   cards: {},
-  anatomyRuns: [],
-  anatomyAnswers: [],
+  qbRuns: [],
+  qbAnswers: [],
+  bookmarks: [],
+  dailyGoal: 20,
 });
 
-const KEY = "sog-demo-v1";
+const KEY = "sog-demo-v2";
 let state: State = EMPTY();
 try {
   const raw = localStorage.getItem(KEY);

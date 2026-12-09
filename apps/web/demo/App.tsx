@@ -14,21 +14,32 @@ import { SpecimenGallery } from "@/components/rocks/SpecimenGallery";
 import { ReferenceTables } from "@/components/rocks/ReferenceTables";
 import { BUILD_BLOCK, DIV_C_EVENTS, eventBySlug } from "@/lib/events";
 import { guideFor } from "@/lib/guides.generated";
-import { anatomyImg, LABEL_SETS, labelSetBySlug } from "@/lib/anatomy";
-import { ANATOMY_QUESTIONS, ANATOMY_TOPICS, anatomyProgressLine } from "@/lib/anatomy-questions";
+import { labelSetBySlug } from "@/lib/anatomy";
 import { LabelDrill } from "@/components/anatomy/LabelDrill";
-import { AnatomyQuiz } from "@/components/anatomy/AnatomyQuiz";
-import { AnatomyProgress } from "@/components/anatomy/AnatomyProgress";
-import { demoAnatomyStats } from "./anatomy-actions";
 import { buildDeck, buildSessionView, weightedPhotoPool } from "@/lib/rocks-core";
 import { PhotoDrill } from "@/components/rocks/PhotoDrill";
 import { CreditsList } from "@/components/rocks/CreditsList";
 import { masteryOf } from "@/lib/rocks-types";
 import { SPECIMENS, specimensFor, type Focus } from "@sciolyguide/rocks-minerals";
+import { present } from "@sciolyguide/qbank";
+import { allCatalogs, catalogFor, questionById } from "@sciolyguide/qbank/banks";
+import { PracticeApp } from "@/components/practice/PracticeApp";
+import { SavedList } from "@/components/practice/SavedList";
+import { EventHub } from "@/components/events/EventHub";
+import { AddEventButton } from "@/components/events/AddEventButton";
+import { EventsIndex } from "@/components/events/EventsIndex";
+import { eventCounts } from "@/lib/event-counts";
+import { toolMeta, toolsFor } from "@/lib/event-tools";
+import { hasTool, renderTool } from "@/components/tools/registry";
+import { setupFromParams } from "@/lib/practice-params";
 import { demoRmStats, finishRm } from "./rocks-actions";
 import { createPracticeAttempt, createTest, startTimed, submitTest, testQuestions } from "./actions";
 import { computeStats, revealOf, toPublic } from "./helpers";
+import { demoBookmarkIds, demoDashboard, demoEventStats, demoMistakeIds } from "./qbank-demo";
+import { toView } from "./Link";
 import { navigate, store, type DemoAttempt } from "./store";
+
+const spToObj = (qs: string): Record<string, string> => Object.fromEntries(new URLSearchParams(qs));
 
 const fmt = (ms: number | null) => {
   if (ms === null) return "—";
@@ -439,38 +450,119 @@ function NotFound() {
 /* ------------------------------- Home and events ------------------------------ */
 
 function HomeDemo() {
-  const cb = computeStats(store.attempts());
-  const rm = demoRmStats();
-  const ap = demoAnatomyStats();
-  const progress: Record<string, string> = {
-    codebusters: cb.totalAttempts ? `${cb.totalSolved} puzzles solved · ${cb.streakDays}-day streak` : "11 cipher types, timed questions and mock tests.",
-    "rocks-and-minerals": rm.answered
-      ? `${rm.mastered}/129 specimens mastered · ${Math.round((rm.accuracy ?? 0) * 100)}% correct${rm.dueCards ? ` · ${rm.dueCards} cards due` : ""}`
-      : "129 official specimens: ID drills, station tests and flashcards.",
-    "anatomy-physiology": ap.answered
-      ? anatomyProgressLine(ap)
-      : "Respiratory, digestive and immune: topic practice, timed tests and labeling.",
-  };
-  return <HomeView displayName="Demo student" chosen={store.get().events} progress={progress} />;
+  return <HomeView {...demoDashboard("Demo student", store.get().events)} />;
+}
+
+function EventsDemo() {
+  return (
+    <div className="space-y-6">
+      <header className="space-y-1">
+        <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Division C · 2026–27 season</p>
+        <h1 className="text-3xl font-bold tracking-tight">All 23 events</h1>
+        <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
+          Every event has a study guide, practice questions and its own tools — ID drills, cipher workspaces, calculators and build logs.
+        </p>
+      </header>
+      <EventsIndex mine={store.get().events} counts={eventCounts()} />
+    </div>
+  );
+}
+
+function MultiPracticeDemo({ qs }: { qs: string }) {
+  const sp = spToObj(qs);
+  const initial = setupFromParams(sp);
+  const code = typeof sp.code === "string" ? sp.code : null;
+  const mine = store.get().events;
+  const catalogs = allCatalogs().sort((a, b) => Number(mine.includes(b.event)) - Number(mine.includes(a.event)) || a.name.localeCompare(b.name));
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-bold tracking-tight">Practice</h1>
+        <p className="text-zinc-600 dark:text-zinc-400">Build a set or a timed test from one event or several. Every question has a checked answer and an explanation.</p>
+      </header>
+      <PracticeApp
+        catalogs={catalogs}
+        multiEvent
+        shareCode={code}
+        initial={{ level: 3, events: initial.events ?? mine.filter((m) => catalogs.some((c) => c.event === m)).slice(0, 1), ...initial }}
+        bookmarked={demoBookmarkIds()}
+      />
+    </div>
+  );
+}
+
+function ReviewDemo() {
+  const ids = demoMistakeIds();
+  const items = ids.slice(0, 300).flatMap((id, i) => {
+    const q = questionById(id);
+    return q ? [present(q, "mixed", i + 1)] : [];
+  });
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-bold tracking-tight">Mistakes to re-learn</h1>
+        <p className="text-zinc-600 dark:text-zinc-400">Every question whose latest answer was wrong, newest first. Answer one correctly and it drops off the list.</p>
+      </header>
+      <SavedList title="Mistakes review" items={items} catalogs={allCatalogs()} bookmarked={demoBookmarkIds()} emptyText="No mistakes to review. Questions you miss will collect here." />
+    </div>
+  );
+}
+
+function BookmarksDemo() {
+  const ids = demoBookmarkIds();
+  const items = ids.flatMap((id, i) => {
+    const q = questionById(id);
+    return q ? [present(q, "mixed", i + 1)] : [];
+  });
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-bold tracking-tight">Bookmarks</h1>
+        <p className="text-zinc-600 dark:text-zinc-400">Questions you starred (press B on any question). Hide the answers to quiz yourself, or practice them as a set.</p>
+      </header>
+      <SavedList title="Bookmarked questions" items={items} catalogs={allCatalogs()} bookmarked={ids} removable emptyText="No bookmarks yet. Tap ☆ Save on any question (or press B) to keep it here." />
+    </div>
+  );
 }
 
 function EventDemo({ slug }: { slug: string }) {
   const e = eventBySlug(slug);
   if (!e) return <NotFound />;
+  // Codebusters and Rocks and Minerals keep their own rich hubs.
+  if (slug === "codebusters") return <HubView />;
+  if (slug === "rocks-and-minerals") return <RmHub stats={demoRmStats()} />;
+  const guide = guideFor(slug);
+  return (
+    <EventHub
+      event={e}
+      catalog={catalogFor(slug)}
+      stats={demoEventStats(slug)}
+      guide={guide && { summary: guide.summary, toc: guide.toc }}
+      tools={toolsFor(slug)}
+      mine={store.get().events.includes(slug)}
+      addControl={<AddEventButton slug={slug} />}
+    />
+  );
+}
+
+function GuideDemo({ slug }: { slug: string }) {
+  const e = eventBySlug(slug);
+  if (!e) return <NotFound />;
   const guide = guideFor(slug);
   const sameBlock = e.block === BUILD_BLOCK ? [] : DIV_C_EVENTS.filter((o) => o.block === e.block && o.slug !== e.slug);
-  const hubHref = e.href === "/codebusters" ? "#codebusters" : e.href === "/rocks-and-minerals" ? "#rocks" : null;
   return (
     <div className="mx-auto max-w-6xl">
       <nav className="mb-4 text-sm text-zinc-500">
-        <a href="#home" className="hover:underline">Home</a> / <span className="text-zinc-800 dark:text-zinc-200">{e.name}</span>
+        <a href="#events" className="hover:underline">Events</a> /{" "}
+        <a href={`#event-${slug}`} className="hover:underline">{e.name}</a> /{" "}
+        <span className="text-zinc-800 dark:text-zinc-200">Study guide</span>
       </nav>
       <header className="mb-6 space-y-2">
         <p className="text-sm font-medium text-brand-600 dark:text-brand-300">{e.category}</p>
         <h1 className="text-3xl font-bold tracking-tight">{e.name}</h1>
         {guide?.summary && <p className="text-lg text-zinc-700 dark:text-zinc-300">{guide.summary}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
-          {hubHref && <a className="btn btn-primary" href={hubHref}>Open practice tools →</a>}
+          <a className="btn btn-primary" href={`#event-${slug}`}>Practice {e.name} →</a>
           <a className="btn btn-secondary" href={e.officialUrl} target="_blank" rel="noreferrer">Official rules & resources ↗</a>
         </div>
       </header>
@@ -503,6 +595,7 @@ function EventDemo({ slug }: { slug: string }) {
       ) : (
         <div className="card space-y-3 p-5">
           <blockquote className="text-zinc-700 dark:text-zinc-300">“{e.description}”</blockquote>
+          <p className="text-sm text-zinc-500">A full study guide for this event is coming soon.</p>
           <dl className="grid gap-4 pt-2 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-zinc-500">2027 national conflict block</dt>
@@ -520,60 +613,75 @@ function EventDemo({ slug }: { slug: string }) {
   );
 }
 
-function AnatomyDemo() {
+function EventCrumb({ slug, name, children }: { slug: string; name: string; children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-brand-600 dark:text-brand-300">Life, Personal &amp; Social Science · Division C · 2026–27</p>
-        <h1 className="text-3xl font-bold tracking-tight">Anatomy and Physiology</h1>
-        <p className="max-w-3xl text-zinc-700 dark:text-zinc-300">
-          The 2027 systems are the <strong>respiratory</strong>, <strong>digestive</strong> and <strong>immune</strong> systems. Drill{" "}
-          {ANATOMY_QUESTIONS.length} questions by topic, take a timed test, or label the diagrams — then dig into the physiology in the full event guide.
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <a href="#event-anatomy-physiology" className="btn btn-secondary">Read the full event guide →</a>
-          <a href="https://www.soinc.org/anatomy-and-physiology-c" target="_blank" rel="noreferrer" className="btn btn-secondary">Official rules &amp; resources ↗</a>
+    <nav className="text-sm text-zinc-500" aria-label="Breadcrumb">
+      <a href="#events" className="hover:underline">Events</a> /{" "}
+      <a href={`#event-${slug}`} className="hover:underline">{name}</a> /{" "}
+      <span className="text-zinc-800 dark:text-zinc-200">{children}</span>
+    </nav>
+  );
+}
+
+function PracticeDemo({ slug, qs }: { slug: string; qs: string }) {
+  const e = eventBySlug(slug);
+  const catalog = catalogFor(slug);
+  if (!e || !catalog) return <NotFound />;
+  const initial = setupFromParams(spToObj(qs), slug);
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <EventCrumb slug={slug} name={e.name}>Practice</EventCrumb>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{e.name} practice</h1>
+      <PracticeApp
+        catalogs={[catalog]}
+        initial={{ level: 3, ...initial }}
+        bookmarked={demoBookmarkIds(slug)}
+        backHref={`#${toView(e.href)}`}
+        backLabel={`Back to ${e.name}`}
+      />
+    </div>
+  );
+}
+
+function MistakesDemo({ slug }: { slug: string }) {
+  const e = eventBySlug(slug);
+  const catalog = catalogFor(slug);
+  if (!e || !catalog) return <NotFound />;
+  const ids = demoMistakeIds(slug);
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <EventCrumb slug={slug} name={e.name}>Mistakes</EventCrumb>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">Every question whose most recent answer was wrong. Get one right and it leaves this list.</p>
+      <PracticeApp
+        catalogs={[catalog]}
+        preset={{ title: `${e.name}: review mistakes`, ids: ids.slice(0, 100), empty: "No mistakes to review — nice work." }}
+        bookmarked={demoBookmarkIds(slug)}
+        backHref={`#${toView(e.href)}`}
+        backLabel={`Back to ${e.name}`}
+      />
+    </div>
+  );
+}
+
+function ToolDemo({ slug, id }: { slug: string; id: string }) {
+  const e = eventBySlug(slug);
+  const meta = toolMeta(slug, id);
+  if (!e || !meta || !hasTool(slug, id)) return <NotFound />;
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <EventCrumb slug={slug} name={e.name}>{meta.title}</EventCrumb>
+      <header className="space-y-1">
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight">{meta.title}</h1>
+          {meta.badge ? <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{meta.badge}</span> : null}
         </div>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{meta.description}</p>
       </header>
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        <a href="#anatomy-practice" className="card group flex flex-col gap-2 p-5 hover:border-brand-400">
-          <span className="text-lg font-semibold">Practice by topic →</span>
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">
-            Pick any mix of topics and answer at your own pace. Every question shows the answer and an explanation.
-          </span>
-          <span className="mt-auto pt-2 text-xs font-medium text-brand-600 dark:text-brand-300">{ANATOMY_TOPICS.length} topics · {ANATOMY_QUESTIONS.length} questions</span>
-        </a>
-        <a href="#anatomy-test" className="card group flex flex-col gap-2 p-5 hover:border-brand-400">
-          <span className="text-lg font-semibold">Timed test →</span>
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">
-            A mixed, timed round like a tournament. Answer against the clock, then get a full graded review.
-          </span>
-          <span className="mt-auto pt-2 text-xs font-medium text-brand-600 dark:text-brand-300">20–40 questions · ~45 s each</span>
-        </a>
-      </section>
-
-      <AnatomyProgress stats={demoAnatomyStats()} />
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Label the diagram</h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          A station classic: name each numbered structure. Choose multiple-choice to learn, or “type it” to test yourself.
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {LABEL_SETS.map((s) => (
-            <a key={s.slug} href={`#anatomy-label-${s.slug}`} className="card group flex items-center gap-4 p-4 hover:border-brand-400">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={anatomyImg(s.image)} alt="" className="size-20 shrink-0 rounded-lg border border-zinc-200 object-contain dark:border-zinc-800" />
-              <span className="min-w-0">
-                <span className="block font-semibold">{s.title}</span>
-                <span className="mt-0.5 block text-sm text-zinc-600 dark:text-zinc-400">{s.markers.length} structures to label</span>
-                <span className="mt-1 inline-block text-sm font-medium text-brand-600 group-hover:underline dark:text-brand-300">Start labeling →</span>
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
+      {renderTool(slug, id)}
+      <p className="pt-2 text-xs text-zinc-400">
+        A study aid for {e.name}. Always confirm scoring and constraints against the{" "}
+        <a href={e.officialUrl} target="_blank" rel="noreferrer" className="underline hover:text-zinc-600">current official rules</a>.
+      </p>
     </div>
   );
 }
@@ -668,8 +776,13 @@ function subscribe(cb: () => void) {
 }
 const snapshot = () => `${location.hash}|${store.version()}`;
 
-function route(view: string) {
+function route(raw: string) {
+  const [view = "", qs = ""] = raw.split("?");
   if (!view || view === "home") return <HomeDemo />;
+  if (view === "events") return <EventsDemo />;
+  if (view === "practice") return <MultiPracticeDemo key={qs} qs={qs} />;
+  if (view === "review") return <ReviewDemo />;
+  if (view === "bookmarks") return <BookmarksDemo />;
   if (view === "codebusters") return <HubView />;
   if (view === "rocks") return <RmHub stats={demoRmStats()} />;
   if (view === "rocks-specimens") return <RmSpecimensDemo />;
@@ -691,31 +804,27 @@ function route(view: string) {
       </div>
     );
   if (view.startsWith("rocks-cards-")) return <RmCardsDemo arg={view.slice(12)} />;
-  if (view.startsWith("event-")) return <EventDemo slug={view.slice(6)} />;
-  if (view === "anatomy") return <AnatomyDemo />;
   if (view.startsWith("anatomy-label-")) {
     const set = labelSetBySlug(view.slice("anatomy-label-".length));
     if (!set) return <NotFound />;
     return (
       <div className="space-y-4">
         <nav className="mx-auto max-w-5xl text-sm text-zinc-500">
-          <a href="#anatomy" className="hover:underline">Anatomy and Physiology</a> / <span className="text-zinc-800 dark:text-zinc-200">Label: {set.title}</span>
+          <a href="#event-anatomy-physiology" className="hover:underline">Anatomy and Physiology</a> / <span className="text-zinc-800 dark:text-zinc-200">Label: {set.title}</span>
         </nav>
         <LabelDrill key={set.slug} set={set} />
       </div>
     );
   }
-  if (view === "anatomy-practice" || view === "anatomy-test") {
-    const mode = view === "anatomy-test" ? "test" : "practice";
-    return (
-      <div className="space-y-4">
-        <nav className="mx-auto max-w-3xl text-sm text-zinc-500">
-          <a href="#anatomy" className="hover:underline">Anatomy and Physiology</a> /{" "}
-          <span className="text-zinc-800 dark:text-zinc-200">{mode === "test" ? "Timed test" : "Practice questions"}</span>
-        </nav>
-        <AnatomyQuiz key={mode} initialMode={mode} />
-      </div>
-    );
+  if (view.startsWith("event-")) {
+    const [slug = "", sub, arg] = view.slice(6).split("/");
+    if (!slug) return <NotFound />;
+    if (!sub) return <EventDemo key={slug} slug={slug} />;
+    if (sub === "practice") return <PracticeDemo key={slug + qs} slug={slug} qs={qs} />;
+    if (sub === "mistakes") return <MistakesDemo key={slug} slug={slug} />;
+    if (sub === "guide") return <GuideDemo key={slug} slug={slug} />;
+    if (sub === "tools" && arg) return <ToolDemo key={slug + arg} slug={slug} id={arg} />;
+    return <NotFound />;
   }
   if (view === "timed") return <TimedView />;
   if (view === "tests") return <TestsView />;
@@ -729,7 +838,8 @@ function route(view: string) {
 
 export function App() {
   useSyncExternalStore(subscribe, snapshot, snapshot);
-  const view = location.hash.slice(1);
+  const raw = location.hash.slice(1);
+  const view = raw.split("?")[0] ?? "";
   const chosen = store.get().events;
   const live = DIV_C_EVENTS.filter((e) => e.href).map((e) => e.slug);
   const navEvents = chosen.length ? live.filter((s) => chosen.includes(s)) : live;
@@ -750,13 +860,13 @@ export function App() {
             <span className="chip hidden bg-brand-100 text-brand-800 md:inline-flex dark:bg-brand-900/60 dark:text-brand-200">Div C · 2027</span>
           </a>
           <nav className="flex min-w-0 items-center gap-0.5 overflow-x-auto text-sm" aria-label="Main">
-            {navItem("home", "Home", !view || view === "home" || view.startsWith("event-"))}
-            {navEvents.includes("anatomy-physiology") &&
-              navItem("anatomy", "Anatomy", view.startsWith("anatomy"))}
-            {navEvents.includes("rocks-and-minerals") &&
-              navItem("rocks", "Rocks", view.startsWith("rocks"))}
+            {navItem("home", "Home", !view || view === "home")}
+            {navItem("events", "Events", view === "events" || view.startsWith("event-") || view.startsWith("anatomy-label-"))}
+            {navItem("practice", "Practice", view === "practice" || view === "review" || view === "bookmarks")}
             {navEvents.includes("codebusters") &&
               navItem("codebusters", "Codebusters", ["codebusters", "timed", "tests"].includes(view) || /^(practice|learn|test)-/.test(view))}
+            {navEvents.includes("rocks-and-minerals") &&
+              navItem("rocks", "Rocks", view === "rocks" || view.startsWith("rocks-"))}
           </nav>
           <div className="ml-auto flex items-center gap-2 text-sm">
             <span className="chip hidden bg-amber-100 text-amber-900 sm:inline-flex dark:bg-amber-900/40 dark:text-amber-200">Demo student</span>
@@ -779,7 +889,7 @@ export function App() {
         </p>
       </div>
       <main id="main" className="gutter mx-auto max-w-6xl py-8">
-        {route(view)}
+        {route(raw)}
       </main>
       <footer className="gutter mx-auto max-w-6xl pb-10 text-xs text-zinc-500">
         SciOlyGuide is a free, student-made study tool. Not affiliated with or endorsed by Science Olympiad, Inc. Official rules are at{" "}

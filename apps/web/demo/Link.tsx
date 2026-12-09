@@ -4,15 +4,25 @@ import type { AnchorHTMLAttributes } from "react";
 export function toView(href: string): string {
   const [pathQ = ""] = href.split("#");
   const [path = "", qs = ""] = pathQ.split("?");
+  const withQs = (v: string) => (qs ? `${v}?${qs}` : v);
+
   if (path === "/" || path === "/dashboard") return "home";
-  if (path.startsWith("/events/")) return `event-${path.slice(8)}`;
+  if (path === "/events") return "events";
+  if (path === "/practice") return withQs("practice");
+  if (path === "/review") return "review";
+  if (path === "/bookmarks") return "bookmarks";
+
+  // Event hubs and their sub-pages (practice, mistakes, guide, tools) all live
+  // under the `event-<slug>/...` namespace, with the query string preserved.
+  if (path.startsWith("/events/")) return withQs(`event-${path.slice(8)}`);
+
+  // Anatomy label drills keep their own standalone tool route.
   if (path.startsWith("/anatomy-physiology")) {
     const rest = path.slice("/anatomy-physiology".length).split("/").filter(Boolean);
     if (rest[0] === "label" && rest[1]) return `anatomy-label-${rest[1]}`;
-    if (rest[0] === "practice") return "anatomy-practice";
-    if (rest[0] === "test") return "anatomy-test";
-    return "anatomy";
+    return "event-anatomy-physiology";
   }
+
   if (path.startsWith("/rocks-and-minerals")) {
     const [, section, arg] = path.slice("/rocks-and-minerals".length).split("/");
     if (!section) return "rocks";
@@ -24,6 +34,7 @@ export function toView(href: string): string {
     }
     return `rocks-${section}`;
   }
+
   const cb = path.replace(/^\/codebusters/, "");
   if (cb === "" || cb === "/") return "codebusters";
   if (cb === "/test") return "tests";
