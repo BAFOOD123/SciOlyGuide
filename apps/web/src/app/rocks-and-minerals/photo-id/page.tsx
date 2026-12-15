@@ -22,7 +22,7 @@ export default async function PhotoIdPage({ searchParams }: { searchParams: Prom
         / <span className="text-zinc-800 dark:text-zinc-200">Photo ID</span>
       </nav>
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Photo ID</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Photo ID</h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
           Real specimen photos from Wikimedia Commons, several per specimen. Name what you see, use hints if you&apos;re stuck, then answer a
           follow-up about it, the way a tournament station works.

@@ -88,7 +88,7 @@ export default async function TestPage({ params }: { params: Promise<{ id: strin
       <div className="card grid gap-6 p-6 sm:grid-cols-[auto_1fr]">
         <div>
           <p className="text-sm text-zinc-500">{level} mock test</p>
-          <p className="text-5xl font-bold tabular-nums">{test.score}</p>
+          <p className="text-5xl font-semibold tabular-nums">{test.score}</p>
           <p className="text-sm text-zinc-500">points</p>
         </div>
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">

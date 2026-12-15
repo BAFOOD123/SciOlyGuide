@@ -94,7 +94,7 @@ export function Flashcards({ deck: allCards, direction }: { deck: DeckCard[]; di
         ) : direction === "name" ? (
           <div className="space-y-2 text-center">
             <span className={`chip ${TYPE_STYLE[typeOf(s)]}`}>{typeLabel(s)}</span>
-            <p className="text-3xl font-bold">{s.name}</p>
+            <p className="text-3xl font-semibold">{s.name}</p>
             {!flipped && <p className="text-sm text-zinc-500">Recall its key properties, then flip.</p>}
           </div>
         ) : (
@@ -109,7 +109,7 @@ export function Flashcards({ deck: allCards, direction }: { deck: DeckCard[]; di
         )}
         {flipped && (
           <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
-            {direction !== "name" && <p className="mb-3 text-2xl font-bold">{s.name}</p>}
+            {direction !== "name" && <p className="mb-3 text-2xl font-semibold">{s.name}</p>}
             <SpecimenCard s={s} compact={direction === "name"} photos={direction !== "photo"} />
           </div>
         )}

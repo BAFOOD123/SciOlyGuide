@@ -63,20 +63,37 @@ email on accounts, so admins reset forgotten passwords; everyone can change thei
   exhausted.
 - **Mistakes** auto-collect every question whose latest answer was wrong and clear as you re-learn
   them; **bookmarks** (press B) keep questions to revisit. Both can be practiced as a set.
+- **Spaced review** on every event (`/events/<slug>/review`): a Leitner schedule over your own answer
+  history brings a question back at once after a miss and 1, 3, 7, 16 and 35 days after each correct
+  answer (answering early doesn't promote it). Due counts show on the event page and the dashboard.
+  The scheduler is `reviewStates` / `dueForReview` in `packages/qbank/src/stats.ts`.
 - **Study guides** for all 23 events (`content/guides`, rendered to `apps/web/src/lib/guides.generated.ts`
   at build time), with worked examples, diagrams and a table of contents.
 - **Build events** (Boomilever, Hovercraft, Electric Vehicle, Wright Stuff, Ping-Pong Parachute,
   Mission Possible, Engineering CAD) are info pages: the full study guide, rules summary and links,
   with no quizzes, since they're scored on a device you build.
-- **Anatomy and Physiology** also has labeled-diagram drills (respiratory, digestive, immune) alongside
-  its question bank.
+- **Event tools built around each event's skill** (`apps/web/src/lib/event-tools.ts`, drills in
+  `src/lib/drills` with tests in `test/drills.test.ts`):
+  - **Anatomy and Physiology**: labeled-diagram drills (respiratory, digestive, immune).
+  - **Forensics**: an unknown-powder lab. Run water, iodine, HCl, Benedict's, flame, NaOH, pH and
+    heat tests on one of the 15 powders, then name it; a wrong guess shows which result rules it out.
+    The full results chart is one tap away.
+  - **Disease Detectives**: outbreak 2×2 tables. Pick the vehicle from a food-specific attack-rate
+    table (always internally consistent) and compute attack rates, relative risk and odds ratio.
+  - **Designer Genes**: transcription and translation from the coding strand or either orientation of
+    the template, plus silent / missense / nonsense / frameshift classification, with a codon table.
+  - **Circuit Lab**: 4- and 5-band resistor color codes (value and tolerance; 4k7-style input works).
 
 ## Official practice tests
 
 `/tests` indexes **1,667 real tournament tests** — invitationals, regionals, states and the Captains
 Summer Exchange — from tournament-released sets and the wiki archive on the Scioly.org Test Exchange,
-plus Test Exchange listings. Files stay with their publishers; the app links to them and shows them
-inline where the host allows.
+plus Test Exchange listings. **1,244 of them open right in the app**: a built-in reader renders PDFs
+(PDF.js, with selectable text, zoom and page tracking), Word files (docx-preview) and images, so you
+never leave the site to read a test or its key. Files come through a same-origin pass-through
+(`/api/files/...`, streamed, cached at the edge, and limited to files in the index), with the
+publisher's direct link as a fallback. Test Exchange listings need a Scioly.org login, so they're
+hidden from the list unless you tick "Include Test Exchange listings".
 
 - Each test is tagged against this season's topic for rotating events (for example Dynamic Planet's
   fresh waters, Remote Sensing's climate change processes), so the ones that match come first. Filter

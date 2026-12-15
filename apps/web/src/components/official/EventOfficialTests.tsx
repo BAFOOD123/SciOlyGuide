@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { OfficialTest } from "@/lib/official-tests-shared";
-import { TestRow } from "./TestRow";
+import { TEST_LIST, TestRow } from "./TestRow";
 
 /**
  * Event hub section: the best-matching real invitational tests for this event,
@@ -33,8 +33,8 @@ export function EventOfficialTests({
         <h2 id="official-h" className="text-xl font-semibold">
           Official invitational tests
         </h2>
-        <Link href={`/tests?event=${event.slug}`} className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
-          All {total} tests →
+        <Link href={`/tests?event=${event.slug}`} className="btn-link text-sm">
+          All {total} tests ›
         </Link>
       </div>
       <p className="max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
@@ -43,11 +43,11 @@ export function EventOfficialTests({
         {topic ? (
           <>
             {" "}
-            This season&apos;s topic is <strong className="font-medium text-zinc-800 dark:text-zinc-200">{topic}</strong>; {matching} of these match it.
+            This season&apos;s topic is <strong className="font-medium text-zinc-800 dark:text-zinc-200">{topic}</strong>{matching ? `; ${matching} of these cover it.` : ". No released test covers it yet, so these overlap in part."}
           </>
         ) : null}
       </p>
-      <ul className="space-y-2">
+      <ul className={TEST_LIST}>
         {tests.map((t) => (
           <TestRow key={t.id} test={t} graded={graded.has(t.id)} best={best[t.id]} />
         ))}

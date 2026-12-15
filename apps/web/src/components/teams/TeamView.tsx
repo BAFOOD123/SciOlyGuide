@@ -67,7 +67,7 @@ export function TeamView({
             </Link>{" "}
             / <span className="text-zinc-800 dark:text-zinc-200">{team.name}</span>
           </nav>
-          <h1 className="text-3xl font-bold tracking-tight">{team.name}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{team.name}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {team.members.length} member{team.members.length === 1 ? "" : "s"} ·{" "}
             {team.myRole ? <>you&apos;re {ROLE[team.myRole]?.toLowerCase()}</> : <span className="chip bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">viewing as site admin</span>}
@@ -76,7 +76,7 @@ export function TeamView({
         <div className="card flex items-center gap-3 px-4 py-3">
           <div>
             <p className="text-xs text-zinc-500">Join code</p>
-            <p className="font-mono text-xl font-bold tracking-[0.2em]">{team.code}</p>
+            <p className="font-mono text-xl font-semibold tracking-[0.2em]">{team.code}</p>
           </div>
           <button
             type="button"
@@ -218,7 +218,7 @@ export function TeamView({
             <ol className="space-y-1.5">
               {board.map((m, i) => (
                 <li key={m.userId} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${m.userId === meId ? "bg-brand-50 dark:bg-brand-950/40" : ""}`}>
-                  <span className="w-5 text-center font-bold tabular-nums text-zinc-500">{i < 3 && m.weekCorrect ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>
+                  <span className="w-5 text-center font-semibold tabular-nums text-zinc-500">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate">{m.displayName}</span>
                   <span className="tabular-nums font-semibold">{m.weekCorrect}</span>
                   <span className="w-10 text-right text-xs tabular-nums text-zinc-500">{m.week ? `${Math.round((m.weekCorrect / m.week) * 100)}%` : ""}</span>

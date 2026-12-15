@@ -13,6 +13,8 @@ export interface EventProgressLine {
   line: string;
   accuracy: number | null;
   answered: number;
+  /** Questions due for spaced review. */
+  due?: number;
 }
 
 export interface FocusTopic {
@@ -77,7 +79,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
         strokeDasharray={`${p * c} ${c}`}
         transform="rotate(-90 32 32)"
       />
-      <text x="32" y="37" textAnchor="middle" className="fill-zinc-900 text-[14px] font-bold dark:fill-zinc-100">
+      <text x="32" y="37" textAnchor="middle" className="fill-zinc-900 text-[14px] font-semibold dark:fill-zinc-100">
         {p >= 1 ? "✓" : `${Math.round(p * 100)}%`}
       </text>
     </svg>
@@ -121,8 +123,8 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Division C · 2026–27 season</p>
-          <h1 className="text-3xl font-bold tracking-tight [text-wrap:balance]">
+          <p className="eyebrow">Division C · 2026–27 season</p>
+          <h1 className="text-3xl font-semibold tracking-tight [text-wrap:balance]">
             {greeting()}, {displayName}
           </h1>
           <p className="text-zinc-600 dark:text-zinc-400">
@@ -168,7 +170,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
           <GoalRing done={overview.today} goal={goal} />
           <div className="min-w-0">
             <p className="text-xs text-zinc-500">Today</p>
-            <p className="text-xl font-bold tabular-nums">
+            <p className="text-xl font-semibold tabular-nums">
               {overview.today}
               <span className="text-sm font-normal text-zinc-500"> / {goal}</span>
             </p>
@@ -202,9 +204,8 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
         </div>
         <div className="card p-3 sm:p-4">
           <p className="text-xs text-zinc-500">Streak</p>
-          <p className="text-2xl font-bold tabular-nums sm:text-3xl">
+          <p className="text-2xl font-semibold tabular-nums sm:text-3xl">
             {overview.streakDays}
-            <span className="ml-1 text-base">{overview.streakDays ? "🔥" : ""}</span>
           </p>
           <p className="text-xs text-zinc-500">
             day{overview.streakDays === 1 ? "" : "s"} · best {overview.bestStreak}
@@ -212,7 +213,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
         </div>
         <div className="card p-3 sm:p-4">
           <p className="text-xs text-zinc-500">This week</p>
-          <p className="text-2xl font-bold tabular-nums sm:text-3xl">{overview.week}</p>
+          <p className="text-2xl font-semibold tabular-nums sm:text-3xl">{overview.week}</p>
           <p className="text-xs text-zinc-500">answered</p>
         </div>
         <div className="card p-3 sm:p-4">
@@ -220,7 +221,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
             <span className="sm:hidden">Accuracy</span>
             <span className="hidden sm:inline">All-time accuracy</span>
           </p>
-          <p className="text-2xl font-bold tabular-nums sm:text-3xl">{overview.answered ? `${Math.round(overview.accuracy * 100)}%` : "—"}</p>
+          <p className="text-2xl font-semibold tabular-nums sm:text-3xl">{overview.answered ? `${Math.round(overview.accuracy * 100)}%` : "—"}</p>
           <p className="text-xs text-zinc-500">{overview.answered} answered</p>
         </div>
       </section>
@@ -230,7 +231,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
           {/* My events */}
           <section aria-labelledby="my-events" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="my-events" className="text-xl font-bold">
+              <h2 id="my-events" className="text-xl font-semibold">
                 My events
               </h2>
               <button type="button" className="btn btn-ghost px-3 py-1.5" onClick={() => setPickerOpen((o) => !o)} aria-expanded={pickerOpen} aria-controls="all-events">
@@ -250,22 +251,32 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
                   return (
                     <article key={e.slug} className="card card-hover flex flex-col gap-2 p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <Link href={e.href} className="font-semibold leading-tight hover:text-brand-700 dark:hover:text-brand-300">
+                        <Link href={e.href} className="font-semibold leading-tight">
                           {e.name}
                         </Link>
                         <span className={`chip shrink-0 ${CATEGORY_STYLE[e.category]}`}>{e.block === BUILD_BLOCK ? "Build" : `Block ${e.block}`}</span>
                       </div>
-                      <p className="flex-1 text-sm text-zinc-600 dark:text-zinc-400">{p?.line || "Not started yet."}</p>
+                      <p className="flex-1 text-sm text-zinc-600 dark:text-zinc-400">
+                        {p?.line || "Not started yet."}
+                        {p?.due ? (
+                          <>
+                            {" · "}
+                            <Link href={`/events/${e.slug}/review`} className="btn-link whitespace-nowrap">
+                              {p.due} to review
+                            </Link>
+                          </>
+                        ) : null}
+                      </p>
                       {acc != null && (
                         <div className="h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
                           <div
-                            className={`h-full rounded-full ${acc >= 0.8 ? "bg-emerald-500" : acc >= 0.6 ? "bg-amber-500" : "bg-red-500"}`}
+                            className="h-full rounded-full bg-brand-600"
                             style={{ width: `${Math.round(acc * 100)}%` }}
                           />
                         </div>
                       )}
                       <div className="flex gap-2 pt-1">
-                        <Link href={e.href} className="btn btn-primary flex-1 py-1.5">
+                        <Link href={e.href} className="btn btn-tinted flex-1 py-1.5">
                           Study
                         </Link>
                         <Link href={`/events/${e.slug}/guide`} className="btn btn-secondary py-1.5">
@@ -289,7 +300,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
             <section id="all-events" aria-labelledby="all-events-h" className="space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h2 id="all-events-h" className="text-lg font-bold">
+                  <h2 id="all-events-h" className="text-lg font-semibold">
                     Choose your events
                   </h2>
                   <p className="text-xs text-zinc-500">
@@ -321,7 +332,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
                         return (
                           <li key={e.slug} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap">
                             <span
-                              className="grid size-8 shrink-0 place-items-center rounded-lg bg-zinc-100 text-xs font-bold tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                              className="grid size-8 shrink-0 place-items-center rounded-lg bg-zinc-100 text-xs font-semibold tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                               title={e.block === BUILD_BLOCK ? "Block 7: build events" : `Conflict block ${e.block}`}
                             >
                               {e.block}
@@ -364,12 +375,12 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
         <aside className="space-y-4">
           {team && (
             <section className="card p-4" aria-labelledby="team-h">
-              <div className="mb-2 flex items-center justify-between">
-                <h2 id="team-h" className="font-semibold">
+              <div className="mb-2 flex items-baseline justify-between gap-3">
+                <h2 id="team-h" className="min-w-0 truncate font-semibold">
                   {team.name}
                 </h2>
-                <Link href={`/teams/${team.id}`} className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">
-                  Team page →
+                <Link href={`/teams/${team.id}`} className="btn-link shrink-0 text-[13px]">
+                  Open ›
                 </Link>
               </div>
               {due.length ? (
@@ -386,7 +397,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-zinc-500">No assignments due. 🎉</p>
+                <p className="text-sm text-zinc-500">No assignments due.</p>
               )}
             </section>
           )}
@@ -404,7 +415,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
                         <span className="block truncate font-medium">{f.label}</span>
                         <span className="block truncate text-xs text-zinc-500">{f.eventName}</span>
                       </span>
-                      <span className="shrink-0 rounded-md bg-red-50 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                      <span className="shrink-0 text-[13px] font-medium tabular-nums text-red-600 dark:text-red-400">
                         {f.pct}%
                       </span>
                     </Link>
@@ -417,12 +428,12 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
           </section>
 
           <section className="grid grid-cols-2 gap-3">
-            <Link href="/review" className="card card-hover p-4 hover:border-brand-400">
-              <p className="text-2xl font-bold tabular-nums">{mistakes}</p>
+            <Link href="/review" className="card card-hover p-4">
+              <p className="text-2xl font-semibold tabular-nums">{mistakes}</p>
               <p className="text-xs text-zinc-500">mistakes to re-learn</p>
             </Link>
-            <Link href="/bookmarks" className="card card-hover p-4 hover:border-brand-400">
-              <p className="text-2xl font-bold tabular-nums">{bookmarks}</p>
+            <Link href="/bookmarks" className="card card-hover p-4">
+              <p className="text-2xl font-semibold tabular-nums">{bookmarks}</p>
               <p className="text-xs text-zinc-500">bookmarked</p>
             </Link>
           </section>
@@ -485,7 +496,7 @@ function GettingStarted({
           >
             <span
               aria-hidden
-              className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${s.done ? "bg-emerald-500 text-white" : i === next ? "bg-brand-600 text-white" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"}`}
+              className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${s.done ? "bg-emerald-500 text-white" : i === next ? "bg-brand-600 text-white" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"}`}
             >
               {s.done ? "✓" : i + 1}
             </span>

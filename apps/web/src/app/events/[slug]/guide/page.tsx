@@ -37,12 +37,12 @@ export default async function EventGuide({ params }: Params) {
       </nav>
 
       <header className="mb-6 space-y-2">
-        <p className="text-sm font-medium text-brand-600 dark:text-brand-300">{e.category}</p>
-        <h1 className="text-3xl font-bold tracking-tight">{e.name}</h1>
+        <p className="eyebrow">{e.category}</p>
+        <h1 className="text-3xl font-semibold tracking-tight">{e.name}</h1>
         {guide?.summary && <p className="text-lg text-zinc-700 dark:text-zinc-300">{guide.summary}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
           <Link className="btn btn-primary" href={e.href}>
-            {e.block === BUILD_BLOCK ? `${e.name} event page →` : `Practice ${e.name} →`}
+            {e.block === BUILD_BLOCK ? `${e.name} event page` : `Practice ${e.name}`}
           </Link>
           <a className="btn btn-secondary" href={e.officialUrl} target="_blank" rel="noreferrer">
             Official rules & resources ↗

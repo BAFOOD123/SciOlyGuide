@@ -341,7 +341,7 @@ export function QuizRunner({
             <span className="text-sm tabular-nums">
               <span className="font-semibold text-emerald-700 dark:text-emerald-300">{reviewedCorrect}</span>
               <span className="text-zinc-500">/{reviewedCount} correct</span>
-              {streak >= 3 && <span className="ml-2 text-amber-600 dark:text-amber-400">🔥 {streak} in a row</span>}
+              {streak >= 3 && <span className="ml-2 text-amber-600 dark:text-amber-400">{streak} in a row</span>}
             </span>
           )}
           {remaining != null && (
@@ -423,10 +423,10 @@ export function QuizRunner({
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <button type="button" className="btn btn-secondary" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
-                ← Previous
+                Previous
               </button>
               <button type="button" className="btn btn-secondary" disabled={idx === items.length - 1} onClick={() => setIdx(idx + 1)}>
-                Next →
+                Next
               </button>
             </div>
             <nav aria-label="Questions" className="card p-3">
@@ -442,7 +442,7 @@ export function QuizRunner({
                         aria-label={`Question ${i + 1}${done ? ", answered" : ""}${flags[i] ? ", flagged" : ""}`}
                         className={`relative size-9 rounded-lg border text-xs font-semibold tabular-nums transition ${
                           i === idx ? "ring-2 ring-brand-500 ring-offset-1 dark:ring-offset-zinc-950" : ""
-                        } ${done ? "border-brand-600 bg-brand-600 text-white" : "border-zinc-300 text-zinc-600 hover:border-brand-400 dark:border-zinc-700 dark:text-zinc-300"}`}
+                        } ${done ? "border-brand-600 bg-brand-600 text-white" : "border-black/[0.1] text-zinc-600 hover:bg-black/[0.04] dark:border-white/[0.12] dark:text-zinc-300 dark:hover:bg-white/[0.06]"}`}
                       >
                         {i + 1}
                         {flags[i] && <span className="absolute -right-1 -top-1 size-2.5 rounded-full bg-amber-500" aria-hidden />}
@@ -460,7 +460,7 @@ export function QuizRunner({
           <div className="flex flex-wrap items-center gap-2">
             {revealed[idx] ? (
               <button type="button" className="btn btn-primary" onClick={next} autoFocus>
-                {idx < items.length - 1 || meta.mode === "unlimited" ? "Next question →" : "See results"}
+                {idx < items.length - 1 || meta.mode === "unlimited" ? "Next question" : "See results"}
               </button>
             ) : (
               <>

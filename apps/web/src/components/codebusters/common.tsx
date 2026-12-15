@@ -18,7 +18,7 @@ export function PuzzleHeader({ puzzle, index, special }: { puzzle: PublicPuzzle;
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {index !== undefined && <span className="chip bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">Q{index + 1}</span>}
-        <h2 className="text-lg font-bold">{puzzle.title}</h2>
+        <h2 className="text-lg font-semibold">{puzzle.title}</h2>
         <span className="chip bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">{puzzle.points} pts</span>
         {special && <span className="chip bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">★ Special bonus</span>}
       </div>

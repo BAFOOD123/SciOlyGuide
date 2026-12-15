@@ -308,7 +308,7 @@ export function PhotoDrill({ pool, deck, today }: { pool: PhotoRef[]; deck: Focu
                 role="status"
                 className={`space-y-2 rounded-xl p-4 ${result.correct ? "bg-emerald-50 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100" : "bg-red-50 text-red-950 dark:bg-red-950/40 dark:text-red-100"}`}
               >
-                <p className="text-lg font-bold">{result.correct ? `✓ ${result.name}` : `It's ${result.name}`}</p>
+                <p className="text-lg font-semibold">{result.correct ? `✓ ${result.name}` : `It's ${result.name}`}</p>
                 {!result.correct && guess && <p className="text-sm">You said “{guess}”.</p>}
                 {result.correct && !result.counted && <p className="text-sm">Correct, with hints: practice it again soon.</p>}
                 <p className="text-sm">

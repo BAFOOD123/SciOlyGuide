@@ -45,11 +45,11 @@ export function TimedClient({ puzzle, attempt, startedAt }: { puzzle: PublicPuzz
         <div className="flex flex-wrap items-center gap-4 border-y border-zinc-100 py-3 dark:border-zinc-800">
           <div>
             <p className="text-xs uppercase tracking-wide text-zinc-500">Elapsed</p>
-            <p className="font-mono text-3xl font-bold tabular-nums">{formatMs(elapsed)}</p>
+            <p className="font-mono text-3xl font-semibold tabular-nums">{formatMs(elapsed)}</p>
           </div>
           <div>
             <p className="text-xs uppercase tracking-wide text-zinc-500">Bonus if solved now</p>
-            <p className={`font-mono text-3xl font-bold tabular-nums ${remaining > 0 ? "text-emerald-600" : "text-zinc-400"}`}>
+            <p className={`font-mono text-3xl font-semibold tabular-nums ${remaining > 0 ? "text-emerald-600" : "text-zinc-400"}`}>
               {Math.max(0, Math.round((SCORING.timedBonusPerSecond * remaining) / 1000))}
             </p>
           </div>
@@ -79,7 +79,7 @@ export function TimedClient({ puzzle, attempt, startedAt }: { puzzle: PublicPuzz
         )}
         {result?.solved && (
           <div className="rounded-xl bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
-            <p className="text-lg font-bold">Solved in {formatMs(result.elapsedMs ?? 0)}</p>
+            <p className="text-lg font-semibold">Solved in {formatMs(result.elapsedMs ?? 0)}</p>
             <p className="text-sm">
               {result.score}/{result.points} points + <b>{result.bonus ?? 0}</b> timing bonus
             </p>
@@ -109,7 +109,7 @@ export function TimedClient({ puzzle, attempt, startedAt }: { puzzle: PublicPuzz
             </>
           ) : (
             <form action={startTimed}>
-              <button className="btn btn-primary">Another timed question →</button>
+              <button className="btn btn-primary">Another timed question</button>
             </form>
           )}
         </div>

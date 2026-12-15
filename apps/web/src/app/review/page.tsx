@@ -17,7 +17,7 @@ export default async function Review() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Mistakes to re-learn</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Mistakes to re-learn</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Every question whose latest answer was wrong, newest first. Answer one correctly and it drops off the list.
         </p>

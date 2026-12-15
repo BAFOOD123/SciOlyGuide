@@ -21,7 +21,7 @@ export default async function SpecimensPage() {
         / <span className="text-zinc-800 dark:text-zinc-200">Specimens</span>
       </nav>
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Specimen gallery</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Specimen gallery</h1>
         <p className="text-zinc-600 dark:text-zinc-400">All 129 specimens on the 2027 National Rocks &amp; Minerals List. Values are typical; real specimens vary.</p>
       </header>
       <SpecimenGallery mastery={mastery} />

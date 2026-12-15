@@ -3,31 +3,87 @@
 /* Dark mode follows data-theme on <html> (set before paint from the saved choice or the OS). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/*
+ * Design tokens, after Apple's Human Interface Guidelines: the system font (SF Pro
+ * on Apple devices), one blue accent used sparingly for actions and the current
+ * place, neutral greys for everything else, true black behind dark mode.
+ */
 @theme {
-  /* Geist is self-hosted by next/font; the fallbacks cover the static demo build. */
-  --font-sans: var(--font-geist, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-geist-mono, ui-monospace), ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --color-brand-50: oklch(0.97 0.02 275);
-  --color-brand-100: oklch(0.93 0.04 275);
-  --color-brand-200: oklch(0.87 0.08 275);
-  --color-brand-300: oklch(0.78 0.12 275);
-  --color-brand-400: oklch(0.68 0.17 275);
-  --color-brand-500: oklch(0.58 0.21 275);
-  --color-brand-600: oklch(0.51 0.22 275);
-  --color-brand-700: oklch(0.44 0.19 275);
-  --color-brand-800: oklch(0.37 0.15 275);
-  --color-brand-900: oklch(0.3 0.11 275);
-  --color-brand-950: oklch(0.22 0.08 275);
+  /* Accent: Apple blue. 600 is the button fill, 700 link text on white, 400 link text on black. */
+  --color-brand-50: #f0f7ff;
+  --color-brand-100: #e0efff;
+  --color-brand-200: #bcdcff;
+  --color-brand-300: #84bfff;
+  --color-brand-400: #2997ff;
+  --color-brand-500: #0a84ff;
+  --color-brand-600: #0071e3;
+  --color-brand-700: #0066cc;
+  --color-brand-800: #0050a1;
+  --color-brand-900: #003b76;
+  --color-brand-950: #00264d;
+
+  /* Neutrals: Apple's greys (F5F5F7 page, D2D2D7 hairlines, 1C1C1E dark surfaces). */
+  --color-zinc-50: #f5f5f7;
+  --color-zinc-100: #ebebf0;
+  --color-zinc-200: #d2d2d7;
+  --color-zinc-300: #c7c7cc;
+  --color-zinc-400: #a1a1a6;
+  --color-zinc-500: #6e6e73;
+  --color-zinc-600: #5c5c61;
+  --color-zinc-700: #48484a;
+  --color-zinc-800: #2c2c2e;
+  --color-zinc-900: #1c1c1e;
+  --color-zinc-950: #000000;
+
+  /* System colours for meaning only: right, wrong, caution. */
+  --color-emerald-50: #effaf2;
+  --color-emerald-100: #d8f3df;
+  --color-emerald-200: #b0e6bf;
+  --color-emerald-300: #7dd696;
+  --color-emerald-400: #30d158;
+  --color-emerald-500: #34c759;
+  --color-emerald-600: #248a3d;
+  --color-emerald-700: #1d7032;
+  --color-emerald-800: #175a28;
+  --color-emerald-900: #10401d;
+  --color-emerald-950: #082a12;
+  --color-red-50: #fff2f1;
+  --color-red-100: #ffe0de;
+  --color-red-200: #ffc2bd;
+  --color-red-300: #ff9890;
+  --color-red-400: #ff6961;
+  --color-red-500: #ff3b30;
+  --color-red-600: #d70015;
+  --color-red-700: #b00012;
+  --color-red-800: #8a000e;
+  --color-red-900: #5c0009;
+  --color-red-950: #3a0006;
+  --color-amber-50: #fff8eb;
+  --color-amber-100: #ffefcc;
+  --color-amber-200: #ffdc99;
+  --color-amber-300: #ffc35c;
+  --color-amber-400: #ffb340;
+  --color-amber-500: #ff9500;
+  --color-amber-600: #c93400;
+  --color-amber-700: #a02d00;
+  --color-amber-800: #7a2400;
+  --color-amber-900: #4d1700;
+  --color-amber-950: #2e0e00;
+
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 :root {
   color-scheme: light;
   scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
 }
 ::selection {
-  background: var(--color-brand-200);
-  color: var(--color-brand-950);
+  background: rgb(0 113 227 / 0.22);
 }
 @media (prefers-reduced-motion: no-preference) {
   :root {
@@ -37,43 +93,61 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
+:root[data-theme="dark"] ::selection {
+  background: rgb(10 132 255 / 0.4);
+}
 
 body {
-  @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  @apply bg-zinc-50 text-[15px] leading-normal text-zinc-900 antialiased dark:bg-black dark:text-zinc-50;
+  font-feature-settings: "kern";
+}
+/* Large type gets Apple's tight display tracking; small type keeps the font's own. */
+:where(h1) {
+  letter-spacing: -0.022em;
+}
+:where(h2, h3) {
+  letter-spacing: -0.012em;
 }
 
 /* Reusable primitives */
 @utility card {
-  @apply rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900;
+  @apply rounded-2xl border border-black/[0.05] bg-white dark:border-white/[0.07] dark:bg-zinc-900;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity] duration-150 ease-(--ease-apple) select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:opacity-70 disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply bg-brand-600 text-white shadow-sm shadow-brand-700/25 hover:bg-brand-700 hover:shadow-md hover:shadow-brand-700/25;
-}
-@utility card-hover {
-  @apply transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0;
-}
-@utility skeleton {
-  @apply animate-pulse rounded-lg bg-zinc-200/80 dark:bg-zinc-800;
+  @apply bg-brand-600 text-white hover:bg-brand-500;
 }
 @utility btn-secondary {
-  @apply border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800;
+  @apply bg-black/[0.05] text-zinc-900 hover:bg-black/[0.09] dark:bg-white/[0.1] dark:text-white dark:hover:bg-white/[0.16];
 }
 @utility btn-ghost {
-  @apply text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100;
+  @apply text-zinc-600 hover:bg-black/[0.05] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.08] dark:hover:text-white;
+}
+/* Accent-tinted fill for repeated actions, so only one solid button leads a screen. */
+@utility btn-tinted {
+  @apply bg-brand-600/10 text-brand-700 hover:bg-brand-600/[0.16] dark:bg-brand-500/[0.18] dark:text-brand-400 dark:hover:bg-brand-500/25;
+}
+/* A plain text action in the accent colour (Apple's borderless button). */
+@utility btn-link {
+  @apply font-medium text-brand-700 hover:underline underline-offset-2 dark:text-brand-400;
+}
+@utility card-hover {
+  @apply transition-colors duration-150 hover:border-black/[0.1] hover:bg-zinc-50/60 dark:hover:border-white/[0.12] dark:hover:bg-zinc-800/50;
+}
+@utility skeleton {
+  @apply animate-pulse rounded-lg bg-black/[0.06] dark:bg-white/[0.08];
 }
 @utility input {
-  @apply w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 dark:border-zinc-700 dark:bg-zinc-900;
+  @apply w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-zinc-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 dark:border-white/[0.12] dark:bg-zinc-900 dark:focus:border-brand-500 dark:focus:ring-brand-500/25;
 }
 @utility animate-fade-in {
-  animation: fade-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: fade-in 240ms var(--ease-apple) both;
 }
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -83,6 +157,14 @@ body {
 }
 @utility chip {
   @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+}
+/* Small uppercase section label, as in grouped lists. */
+@utility eyebrow {
+  @apply text-[13px] font-medium text-zinc-500 dark:text-zinc-400;
+}
+/* Translucent bars (navigation, toolbars): Apple's "regular" material. */
+@utility material {
+  @apply bg-white/75 backdrop-blur-xl backdrop-saturate-[1.8] dark:bg-zinc-900/75;
 }
 
 /* Cipher answer boxes */
@@ -107,7 +189,7 @@ body {
   @apply text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300;
 }
 .guide-prose h2 {
-  @apply mt-10 mb-3 scroll-mt-6 border-b border-zinc-200 pb-1.5 text-2xl font-bold tracking-tight text-zinc-900 first:mt-0 dark:border-zinc-800 dark:text-zinc-50;
+  @apply mt-10 mb-3 scroll-mt-6 border-b border-zinc-200 pb-1.5 text-2xl font-semibold tracking-tight text-zinc-900 first:mt-0 dark:border-zinc-800 dark:text-zinc-50;
 }
 .guide-prose h3 {
   @apply mt-7 mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100;
@@ -207,4 +289,74 @@ body {
 }
 .guide-prose .guide-credit a {
   @apply font-normal text-zinc-400 no-underline hover:underline dark:text-zinc-500;
+}
+
+/* Square toolbar button (viewer zoom, download) */
+@utility icon-btn {
+  @apply inline-flex size-8 items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-black/[0.06] hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white;
+}
+
+/* ===== Test reader: PDF.js text layer (selectable, findable text over the page image) ===== */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer ::selection {
+  background: rgb(0 113 227 / 0.28);
+  color: transparent;
+}
+.textLayer br::selection {
+  background: transparent;
+}
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+
+/* Word files rendered by docx-preview: drop its grey backdrop, keep paper pages. */
+.docx-host .docx-wrapper {
+  background: transparent !important;
+  padding: 16px !important;
+}
+.docx-host .docx-wrapper > section.docx {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.08) !important;
+  margin-bottom: 12px !important;
 }

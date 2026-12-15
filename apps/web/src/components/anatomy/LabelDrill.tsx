@@ -58,7 +58,7 @@ export function LabelDrill({ set }: { set: LabelSet }) {
     <div className="mx-auto max-w-5xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{set.title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{set.title}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{set.blurb}</p>
         </div>
         <div className="flex items-center gap-2 text-sm">
@@ -87,7 +87,7 @@ export function LabelDrill({ set }: { set: LabelSet }) {
             return (
               <span
                 key={m.id}
-                className={`absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-[11px] font-bold shadow-sm transition ${
+                className={`absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-[11px] font-semibold shadow-sm transition ${
                   isCurrent
                     ? "z-10 scale-125 animate-pulse border-white bg-brand-600 text-white"
                     : isDone

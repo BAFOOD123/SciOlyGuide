@@ -2,10 +2,10 @@ import { TEST_LABEL, WIKI_LICENSE, hardnessText, photosFor, sgText, wikiFor, typ
 import { PhotoStrip } from "./PhotoStrip";
 
 export const TYPE_STYLE: Record<string, string> = {
-  mineral: "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200",
-  igneous: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200",
-  sedimentary: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
-  metamorphic: "bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200",
+  mineral: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  igneous: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  sedimentary: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  metamorphic: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
 };
 
 export function typeOf(s: Specimen): string {

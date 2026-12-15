@@ -1,5 +1,5 @@
 import "server-only";
-import { progressLine } from "@sciolyguide/qbank";
+import { progressLine, reviewStates } from "@sciolyguide/qbank";
 import { SPECIMENS } from "@sciolyguide/rocks-minerals";
 import { getUserStats } from "./codebusters";
 import { getRmStats } from "./rocks";
@@ -23,7 +23,10 @@ export async function getDashboard(userId: string, displayName: string, chosen: 
   const [overview, mistakes] = await Promise.all([getOverview(userId, answers), getMistakeIds(userId)]);
 
   const progress: HomeViewProps["progress"] = {};
-  for (const [event, s] of stats) progress[event] = { line: progressLine(s), accuracy: s.answered ? s.accuracy : null, answered: s.answered };
+  const due = new Map<string, number>();
+  const now = Date.now();
+  for (const r of reviewStates(answers)) if (r.dueAt <= now && !r.qid.endsWith(":legacy")) due.set(r.event, (due.get(r.event) ?? 0) + 1);
+  for (const [event, s] of stats) progress[event] = { line: progressLine(s), accuracy: s.answered ? s.accuracy : null, answered: s.answered, due: due.get(event) };
   progress.codebusters = cb.totalAttempts
     ? { line: `${cb.totalSolved} puzzles solved · ${cb.streakDays}-day streak`, accuracy: cb.totalAttempts ? cb.totalSolved / cb.totalAttempts : null, answered: cb.totalAttempts }
     : { line: "11 cipher types, timed questions and mock tests.", accuracy: null, answered: 0 };

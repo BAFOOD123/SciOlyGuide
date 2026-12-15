@@ -5,7 +5,7 @@ const name = (id: string | null) => (id ? (specimenById(id)?.name ?? id) : "—"
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="card min-w-0 space-y-3 p-5">
-      <h2 className="text-lg font-bold">{title}</h2>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
   );

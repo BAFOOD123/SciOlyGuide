@@ -281,8 +281,8 @@ export function PracticeApp({
 
       {shared && sharedOk && (
         <section className="card space-y-3 border-brand-300 p-5 dark:border-brand-800">
-          <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Shared test</p>
-          <h2 className="text-xl font-bold">{shared.title ?? "A test someone shared with you"}</h2>
+          <p className="eyebrow">Shared test</p>
+          <h2 className="text-xl font-semibold">{shared.title ?? "A test someone shared with you"}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {shared.events.map((e) => labels.events[e] ?? e).join(", ")} · {shared.count} questions · {shared.minutes ? `${shared.minutes} minutes` : "untimed"} ·{" "}
             {LEVEL_NAMES[shared.level]} level{shared.topics.length ? ` · ${shared.topics.length} topics` : ""}

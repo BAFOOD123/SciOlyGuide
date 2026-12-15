@@ -103,7 +103,7 @@ export function PracticeClient({ puzzle, attempt, info, options, initialReveal }
           <PuzzleHeader puzzle={puzzle} />
           <div className="flex flex-wrap items-center gap-3 border-y border-zinc-100 py-3 text-sm dark:border-zinc-800">
             <span className="font-mono text-base tabular-nums" aria-label="Elapsed time">
-              ⏱ {formatMs(result?.elapsedMs && done ? result.elapsedMs : elapsed)}
+              {formatMs(result?.elapsedMs && done ? result.elapsedMs : elapsed)}
             </span>
             {puzzle.answer.kind === "plaintext" && (
               <span className="text-zinc-500">
@@ -158,7 +158,7 @@ export function PracticeClient({ puzzle, attempt, info, options, initialReveal }
             <div className="space-y-3">
               {(result?.solved || attempt.status === "solved") && (
                 <div className="rounded-xl bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
-                  <p className="text-lg font-bold">Solved! 🎉</p>
+                  <p className="text-lg font-semibold">Solved.</p>
                   <p className="text-sm">
                     {(result?.score ?? attempt.score) ?? 0}/{puzzle.points} points · {(result?.errors ?? attempt.errors) ?? 0} error(s) ·{" "}
                     {formatMs(result?.elapsedMs ?? attempt.elapsedMs)}
@@ -187,7 +187,7 @@ export function PracticeClient({ puzzle, attempt, info, options, initialReveal }
               </>
             ) : (
               <form action={newPractice.bind(null, puzzle.type, opts)}>
-                <button className="btn btn-primary">Next puzzle →</button>
+                <button className="btn btn-primary">Next puzzle</button>
               </form>
             )}
             <Link href={`/codebusters/learn/${puzzle.type}`} className="btn btn-ghost ml-auto">

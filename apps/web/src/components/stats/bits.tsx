@@ -29,7 +29,7 @@ export function Stat({ label, value, sub, tone }: { label: string; value: React.
   return (
     <div className="card p-4">
       <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className={`mt-1 text-2xl font-bold tabular-nums tracking-tight ${tone ?? ""}`}>{value}</p>
+      <p className={`mt-1 text-2xl font-semibold tabular-nums tracking-tight ${tone ?? ""}`}>{value}</p>
       {sub != null && <p className="mt-0.5 text-xs text-zinc-500">{sub}</p>}
     </div>
   );
@@ -79,7 +79,7 @@ export function DailyBars({ values, endDay, height = 120, label }: { values: num
 /** Horizontal accuracy meter. */
 export function Meter({ value, className = "" }: { value: number | null; className?: string }) {
   const v = value ?? 0;
-  const color = value == null ? "bg-zinc-300" : v >= 75 ? "bg-emerald-500" : v >= 50 ? "bg-amber-500" : "bg-red-500";
+  const color = value == null ? "bg-zinc-300" : "bg-brand-600";
   return (
     <div className={`h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800 ${className}`}>
       <div className={`h-full rounded-full ${color} transition-[width] duration-500`} style={{ width: `${v}%` }} />

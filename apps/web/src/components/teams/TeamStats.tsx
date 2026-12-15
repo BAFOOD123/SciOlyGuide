@@ -218,7 +218,7 @@ export function TeamStats({ team, meId, events }: { team: TeamDetail; meId: stri
                       <td className={`px-3 py-2.5 tabular-nums ${accTone(wAcc)}`}>{wAcc == null ? "—" : `${wAcc}%`}</td>
                       <td className="hidden px-3 py-2.5 tabular-nums md:table-cell">{s.answered.toLocaleString()}</td>
                       <td className={`hidden px-3 py-2.5 tabular-nums md:table-cell ${accTone(aAcc)}`}>{aAcc == null ? "—" : `${aAcc}%`}</td>
-                      <td className="hidden px-3 py-2.5 tabular-nums lg:table-cell">{s.streak ? `🔥 ${s.streak}` : "0"}</td>
+                      <td className="hidden px-3 py-2.5 tabular-nums lg:table-cell">{s.streak ? `${s.streak} d` : "0"}</td>
                       <td className="hidden px-3 py-2.5 tabular-nums lg:table-cell">{s.official.count ? `${s.official.count} · best ${best}%` : "—"}</td>
                       <td className="hidden whitespace-nowrap px-3 py-2.5 text-zinc-500 sm:table-cell">{ago(s.lastAt)}</td>
                       <td className="hidden px-3 py-2.5 xl:table-cell">
@@ -324,7 +324,7 @@ function MineCard({ s, eventName, chosen }: { s: MemberStats | undefined; eventN
         ].map(([label, value, sub, tone]) => (
           <div key={label}>
             <p className="text-xs text-zinc-500">{label}</p>
-            <p className="text-xl font-bold tabular-nums">{value}</p>
+            <p className="text-xl font-semibold tabular-nums">{value}</p>
             <p className={`text-xs ${tone || "text-zinc-500"}`}>{sub}</p>
           </div>
         ))}

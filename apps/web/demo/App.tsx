@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CIPHERS, EVENT_DESCRIPTION, SCORING, cipherInfo, generate, grade, isCipherType, specialBonus, timedBonus, type CipherType } from "@sciolyguide/codebusters";
 import type { AttemptState } from "@/lib/codebusters-types";
 import { PracticeClient } from "@/components/codebusters/PracticeClient";
@@ -29,7 +29,11 @@ import { EventHub } from "@/components/events/EventHub";
 import { AddEventButton } from "@/components/events/AddEventButton";
 import { EventsIndex } from "@/components/events/EventsIndex";
 import { eventCounts } from "@/lib/event-counts";
-import { toolsFor } from "@/lib/event-tools";
+import { drillFor, toolsFor } from "@/lib/event-tools";
+import { PowderLab } from "@/components/drills/PowderLab";
+import { OutbreakDrill } from "@/components/drills/OutbreakDrill";
+import { GeneticsDrill } from "@/components/drills/GeneticsDrill";
+import { ResistorDrill } from "@/components/drills/ResistorDrill";
 import { setupFromParams } from "@/lib/practice-params";
 import { demoRmStats, finishRm } from "./rocks-actions";
 import { createPracticeAttempt, createTest, startTimed, submitTest, testQuestions } from "./actions";
@@ -96,7 +100,7 @@ function HubView() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium text-brand-600 dark:text-brand-300">Division C · 2026–27</p>
-          <h1 className="text-3xl font-bold tracking-tight [text-wrap:balance]">Codebusters</h1>
+          <h1 className="text-3xl font-semibold tracking-tight [text-wrap:balance]">Codebusters</h1>
           <blockquote className="max-w-2xl text-zinc-700 dark:text-zinc-300">
             “{EVENT_DESCRIPTION.text}”{" "}
             <a className="text-xs text-zinc-500 underline" href={EVENT_DESCRIPTION.source.url} target="_blank" rel="noreferrer">
@@ -119,7 +123,7 @@ function HubView() {
           ].map(([k, v]) => (
             <div key={k}>
               <dt className="text-zinc-500">{k}</dt>
-              <dd className="text-2xl font-bold tabular-nums">{v}</dd>
+              <dd className="text-2xl font-semibold tabular-nums">{v}</dd>
             </div>
           ))}
         </dl>
@@ -170,7 +174,7 @@ function HubView() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-bold">Ciphers</h2>
+        <h2 className="text-xl font-semibold">Ciphers</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CIPHERS.map((c) => {
             const s = stats.byType[c.type];
@@ -209,7 +213,7 @@ function HubView() {
 
       {stats.recent.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">Recent activity</h2>
+          <h2 className="text-xl font-semibold">Recent activity</h2>
           <div className="card divide-y divide-zinc-100 dark:divide-zinc-800">
             {stats.recent.map((a) => (
               <div key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
@@ -280,7 +284,7 @@ function TimedView() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="card space-y-4 p-6 text-center">
-        <h1 className="text-2xl font-bold">Timed question</h1>
+        <h1 className="text-2xl font-semibold">Timed question</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Every Codebusters test opens with a timed Aristocrat. The clock stops when your answer has at most {SCORING.freeErrors} errors. Each
           second under {SCORING.timedLimitSeconds / 60} minutes is worth {SCORING.timedBonusPerSecond} bonus points.
@@ -316,7 +320,7 @@ function TestsView() {
     <div className="space-y-8">
       <header className="space-y-2">
         <Crumb>Mock tests</Crumb>
-        <h1 className="text-3xl font-bold tracking-tight">Mock tests</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Mock tests</h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
           A full {SCORING.testMinutes}-minute Division C test. Question 1 is the timed Aristocrat, three questions are marked ★ special bonus, and
           the mix follows what the 2027 rules allow at each level. The test submits itself when time runs out.
@@ -337,7 +341,7 @@ function TestsView() {
       </div>
       {tests.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">Your tests</h2>
+          <h2 className="text-xl font-semibold">Your tests</h2>
           <div className="card divide-y divide-zinc-100 dark:divide-zinc-800">
             {tests.map((t) => (
               <a key={t.id} href={`#test-${t.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
@@ -409,7 +413,7 @@ function TestView({ id }: { id: string }) {
       <div className="card grid gap-6 p-6 sm:grid-cols-[auto_1fr]">
         <div>
           <p className="text-sm text-zinc-500">{level} mock test</p>
-          <p className="text-5xl font-bold tabular-nums">{test.score}</p>
+          <p className="text-5xl font-semibold tabular-nums">{test.score}</p>
           <p className="text-sm text-zinc-500">points</p>
         </div>
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
@@ -442,7 +446,7 @@ function TestView({ id }: { id: string }) {
 function NotFound() {
   return (
     <div className="mx-auto max-w-md space-y-4 py-16 text-center">
-      <h1 className="text-2xl font-bold">Page not found</h1>
+      <h1 className="text-2xl font-semibold">Page not found</h1>
       <p className="text-zinc-600 dark:text-zinc-400">That page doesn&apos;t exist in this demo.</p>
       <a href="#home" className="btn btn-primary">
         Go home
@@ -462,7 +466,7 @@ function EventsDemo() {
     <div className="space-y-6">
       <header className="space-y-1">
         <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Division C · 2026–27 season</p>
-        <h1 className="text-3xl font-bold tracking-tight">All 23 events</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">All 23 events</h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
           Every event has a study guide, practice questions and its own tools — ID drills, cipher workspaces, calculators and build logs.
         </p>
@@ -481,7 +485,7 @@ function MultiPracticeDemo({ qs }: { qs: string }) {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Practice</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Practice</h1>
         <p className="text-zinc-600 dark:text-zinc-400">Build a set or a timed test from one event or several. Every question has a checked answer and an explanation.</p>
       </header>
       <PracticeApp
@@ -504,7 +508,7 @@ function ReviewDemo() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Mistakes to re-learn</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Mistakes to re-learn</h1>
         <p className="text-zinc-600 dark:text-zinc-400">Every question whose latest answer was wrong, newest first. Answer one correctly and it drops off the list.</p>
       </header>
       <SavedList title="Mistakes review" items={items} catalogs={allCatalogs()} bookmarked={demoBookmarkIds()} emptyText="No mistakes to review. Questions you miss will collect here." />
@@ -521,7 +525,7 @@ function BookmarksDemo() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Bookmarks</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Bookmarks</h1>
         <p className="text-zinc-600 dark:text-zinc-400">Questions you starred (press B on any question). Hide the answers to quiz yourself, or practice them as a set.</p>
       </header>
       <SavedList title="Bookmarked questions" items={items} catalogs={allCatalogs()} bookmarked={ids} removable emptyText="No bookmarks yet. Tap ☆ Save on any question (or press B) to keep it here." />
@@ -590,7 +594,7 @@ function OfficialLibraryDemo({ qs }: { qs: string }) {
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Division C · real tournament tests</p>
-        <h1 className="text-3xl font-bold tracking-tight">Official tests</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Official tests</h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
           {all.length.toLocaleString()} full-length tests from invitationals and tournaments, most with the official key. Sit one on a timer with the packet on screen, then score it
           {graded.length ? " (or let the app grade it on a digital answer sheet)" : ""} and track your scores.
@@ -644,10 +648,10 @@ function GuideDemo({ slug }: { slug: string }) {
       </nav>
       <header className="mb-6 space-y-2">
         <p className="text-sm font-medium text-brand-600 dark:text-brand-300">{e.category}</p>
-        <h1 className="text-3xl font-bold tracking-tight">{e.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{e.name}</h1>
         {guide?.summary && <p className="text-lg text-zinc-700 dark:text-zinc-300">{guide.summary}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
-          <a className="btn btn-primary" href={`#event-${slug}`}>{e.block === BUILD_BLOCK ? `${e.name} event page →` : `Practice ${e.name} →`}</a>
+          <a className="btn btn-primary" href={`#event-${slug}`}>{e.block === BUILD_BLOCK ? `${e.name} event page` : `Practice ${e.name}`}</a>
           <a className="btn btn-secondary" href={e.officialUrl} target="_blank" rel="noreferrer">Official rules & resources ↗</a>
         </div>
       </header>
@@ -716,7 +720,7 @@ function PracticeDemo({ slug, qs }: { slug: string; qs: string }) {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <EventCrumb slug={slug} name={e.name}>Practice</EventCrumb>
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{e.name} practice</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{e.name} practice</h1>
       <PracticeApp
         catalogs={[catalog]}
         initial={{ level: 3, ...initial }}
@@ -784,7 +788,7 @@ function RmPhotoDemo({ deck }: { deck: string }) {
     <div className="space-y-5">
       <RmCrumb>Photo ID</RmCrumb>
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Photo ID</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Photo ID</h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
           Real specimen photos from Wikimedia Commons, several per specimen. Name what you see, use hints if you&apos;re stuck, then answer a follow-up
           about it, the way a tournament station works.
@@ -818,7 +822,7 @@ function RmSpecimensDemo() {
     <div className="space-y-6">
       <RmCrumb>Specimens</RmCrumb>
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Specimen gallery</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Specimen gallery</h1>
         <p className="text-zinc-600 dark:text-zinc-400">The 129 specimens of the 2027 National list (the first 92 numbered as on the Ward&apos;s kit). Values are typical; real specimens vary.</p>
       </header>
       <SpecimenGallery mastery={mastery} />
@@ -838,6 +842,35 @@ function subscribe(cb: () => void) {
 }
 const snapshot = () => `${location.hash}|${store.version()}`;
 
+const DRILL_UI: Record<string, (p: { seed: number }) => React.ReactNode> = {
+  powders: (p) => <PowderLab {...p} />,
+  outbreak: (p) => <OutbreakDrill {...p} />,
+  genetics: (p) => <GeneticsDrill {...p} />,
+  resistors: (p) => <ResistorDrill {...p} />,
+};
+
+function DrillDemo({ slug, tool }: { slug: string; tool: string }) {
+  const e = eventBySlug(slug);
+  const drill = drillFor(slug, tool);
+  const ui = DRILL_UI[tool];
+  const [seed] = useState(() => (Math.random() * 2 ** 31) >>> 0 || 1);
+  if (!e || !drill || !ui) return <NotFound />;
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <nav className="text-sm text-zinc-500">
+        <a href="#events" className="hover:underline">Events</a> / <a href={`#event-${slug}`} className="hover:underline">{e.name}</a> /{" "}
+        <span className="text-zinc-800 dark:text-zinc-200">{drill.title}</span>
+      </nav>
+      <header className="space-y-2">
+        <p className="eyebrow">{e.name} · study tool</p>
+        <h1 className="text-3xl font-semibold tracking-tight">{drill.title}</h1>
+        <p className="max-w-3xl text-zinc-600 dark:text-zinc-400">{drill.method}</p>
+      </header>
+      {ui({ seed })}
+    </div>
+  );
+}
+
 function route(raw: string) {
   const [view = "", qs = ""] = raw.split("?");
   if (!view || view === "home") return <HomeDemo />;
@@ -854,7 +887,7 @@ function route(raw: string) {
     return (
       <div className="space-y-6">
         <RmCrumb>Reference</RmCrumb>
-        <h1 className="text-3xl font-bold tracking-tight">Reference tables</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Reference tables</h1>
         <ReferenceTables />
       </div>
     );
@@ -887,6 +920,7 @@ function route(raw: string) {
     if (sub === "practice") return <PracticeDemo key={slug + qs} slug={slug} qs={qs} />;
     if (sub === "mistakes") return <MistakesDemo key={slug} slug={slug} />;
     if (sub === "guide") return <GuideDemo key={slug} slug={slug} />;
+    if (sub === "tools" && arg) return <DrillDemo key={slug + arg} slug={slug} tool={arg} />;
     return <NotFound />;
   }
   if (view === "timed") return <TimedView />;
@@ -915,7 +949,7 @@ export function App() {
     <>
       <header className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="gutter mx-auto flex h-14 max-w-6xl items-center gap-2">
-          <a href="#home" className="mr-1 flex items-center gap-2 font-bold tracking-tight">
+          <a href="#home" className="mr-1 flex items-center gap-2 font-semibold tracking-tight">
             <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-brand-600 font-mono text-sm text-white">
               S
             </span>

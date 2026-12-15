@@ -62,7 +62,7 @@ export default async function TimedPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="card space-y-4 p-6 text-center">
-        <h1 className="text-2xl font-bold">Timed question</h1>
+        <h1 className="text-2xl font-semibold">Timed question</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Every Codebusters test opens with a timed Aristocrat. The clock stops when your answer has at most {SCORING.freeErrors} errors. Each
           second under {SCORING.timedLimitSeconds / 60} minutes is worth {SCORING.timedBonusPerSecond} bonus points.

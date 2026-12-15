@@ -13,7 +13,7 @@ export default function ReferencePage() {
         </Link>{" "}
         / <span className="text-zinc-800 dark:text-zinc-200">Reference</span>
       </nav>
-      <h1 className="text-3xl font-bold tracking-tight">Reference tables</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Reference tables</h1>
       <ReferenceTables />
     </div>
   );

@@ -14,11 +14,11 @@ function fmt(ms: number | null) {
 }
 
 const FAMILY_COLOR: Record<string, string> = {
-  Substitution: "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200",
-  Polybius: "bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200",
-  Transposition: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200",
-  Polyalphabetic: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200",
-  Other: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200",
+  Substitution: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  Polybius: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  Transposition: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  Polyalphabetic: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  Other: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
 };
 
 export default async function CodebustersHub() {
@@ -30,16 +30,16 @@ export default async function CodebustersHub() {
     <div className="space-y-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-brand-600">Division C · 2026–27</p>
-          <h1 className="text-3xl font-bold tracking-tight">Codebusters</h1>
+          <p className="eyebrow">Division C · 2026–27</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Codebusters</h1>
           <blockquote className="max-w-2xl text-zinc-700 dark:text-zinc-300">
             “{EVENT_DESCRIPTION.text}”{" "}
             <a className="text-xs text-zinc-500 underline" href={EVENT_DESCRIPTION.source.url} target="_blank" rel="noreferrer">
               {EVENT_DESCRIPTION.source.label}
             </a>
           </blockquote>
-          <Link href="/events/codebusters/guide" className="inline-flex text-sm font-medium text-brand-600 hover:underline dark:text-brand-300">
-            Read the full event guide →
+          <Link href="/events/codebusters/guide" className="btn-link inline-flex text-sm">
+            Read the full event guide ›
           </Link>
           <p className="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
             Unlimited generated puzzles for every 2027 cipher, scored by tournament rules ({SCORING.freeErrors} free errors, then −
@@ -49,22 +49,22 @@ export default async function CodebustersHub() {
         <dl className="flex gap-6 text-sm">
           <div>
             <dt className="text-zinc-500">Solved</dt>
-            <dd className="text-2xl font-bold tabular-nums">{stats.totalSolved}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{stats.totalSolved}</dd>
           </div>
           <div>
             <dt className="text-zinc-500">Streak</dt>
-            <dd className="text-2xl font-bold tabular-nums">{stats.streakDays}d</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{stats.streakDays}d</dd>
           </div>
           <div>
             <dt className="text-zinc-500">Best timed</dt>
-            <dd className="text-2xl font-bold tabular-nums">{fmt(stats.bestTimedMs)}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{fmt(stats.bestTimedMs)}</dd>
           </div>
         </dl>
       </header>
 
       <section className="grid gap-4 md:grid-cols-3">
         <form action={startTimed} className="card flex flex-col gap-3 p-5">
-          <h2 className="font-semibold">⏱ Timed question</h2>
+          <h2 className="font-semibold">Timed question</h2>
           <p className="flex-1 text-sm text-zinc-600 dark:text-zinc-400">
             The test opener: an Aristocrat against the clock. Solve it in under 10 minutes for a bonus of {SCORING.timedBonusPerSecond} points
             per second left.
@@ -72,7 +72,7 @@ export default async function CodebustersHub() {
           <button className="btn btn-primary self-start">Start the clock</button>
         </form>
         <div className="card flex flex-col gap-3 p-5">
-          <h2 className="font-semibold">📝 Full mock test</h2>
+          <h2 className="font-semibold">Full mock test</h2>
           <p className="flex-1 text-sm text-zinc-600 dark:text-zinc-400">
             {SCORING.testMinutes} minutes with a tournament question mix, a timed question and special bonus questions.
           </p>
@@ -89,7 +89,7 @@ export default async function CodebustersHub() {
           </div>
         </div>
         <div className="card flex flex-col gap-3 p-5">
-          <h2 className="font-semibold">🎯 Recommended next</h2>
+          <h2 className="font-semibold">Recommended next</h2>
           {rec ? (
             <>
               <p className="flex-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -107,7 +107,7 @@ export default async function CodebustersHub() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-bold">Ciphers</h2>
+        <h2 className="text-xl font-semibold">Ciphers</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CIPHERS.map((c) => {
             const s = stats.byType[c.type];
@@ -144,7 +144,7 @@ export default async function CodebustersHub() {
 
       {recent.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">Recent activity</h2>
+          <h2 className="text-xl font-semibold">Recent activity</h2>
           <div className="card divide-y divide-zinc-100 dark:divide-zinc-800">
             {recent.map((a) => (
               <div key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">

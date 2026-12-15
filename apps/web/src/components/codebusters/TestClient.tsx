@@ -122,7 +122,7 @@ export function TestClient({ testId, endsAt, questions, timed: timedInit }: Prop
       <div className="card sticky top-16 z-30 flex flex-wrap items-center gap-4 px-4 py-3">
         <div>
           <p className="text-xs uppercase tracking-wide text-zinc-500">Time left</p>
-          <p className={`font-mono text-2xl font-bold tabular-nums ${remaining < 5 * 60_000 ? "text-red-600" : ""}`}>{formatMs(remaining)}</p>
+          <p className={`font-mono text-2xl font-semibold tabular-nums ${remaining < 5 * 60_000 ? "text-red-600" : ""}`}>{formatMs(remaining)}</p>
         </div>
         <div className="text-sm">
           <p className="text-xs uppercase tracking-wide text-zinc-500">Timed question</p>
@@ -183,7 +183,7 @@ export function TestClient({ testId, endsAt, questions, timed: timedInit }: Prop
               ← Previous
             </button>
             <button className="btn btn-ghost" disabled={current === questions.length - 1} onClick={() => setCurrent((c) => c + 1)}>
-              Next →
+              Next
             </button>
           </div>
         </div>

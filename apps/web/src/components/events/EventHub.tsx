@@ -20,6 +20,7 @@ export function EventHub({
   mine,
   addControl,
   official,
+  reviewDue,
 }: {
   event: DivCEvent;
   catalog: Catalog | undefined;
@@ -31,6 +32,8 @@ export function EventHub({
   addControl?: React.ReactNode;
   /** Official invitational tests section (EventOfficialTests). */
   official?: React.ReactNode;
+  /** Questions due for spaced review (undefined hides the card). */
+  reviewDue?: number;
 }) {
   const base = `/events/${event.slug}`;
   const topics = catalog?.topics.length ?? 0;
@@ -49,11 +52,11 @@ export function EventHub({
       </nav>
 
       <header className="space-y-3">
-        <p className="text-sm font-medium text-brand-700 dark:text-brand-300">
+        <p className="eyebrow">
           {event.category} · {event.block === BUILD_BLOCK ? "Build event" : `Block ${event.block}`}
           {event.build && event.block !== BUILD_BLOCK ? " · Build + test" : ""}
         </p>
-        <h1 className="text-3xl font-bold tracking-tight [text-wrap:balance] sm:text-4xl">{event.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight [text-wrap:balance] sm:text-4xl">{event.name}</h1>
         {guide?.summary && <p className="max-w-3xl text-lg text-zinc-700 dark:text-zinc-300">{guide.summary}</p>}
         <blockquote className="max-w-3xl border-l-2 border-zinc-300 pl-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
           “{event.description}”{" "}
@@ -85,28 +88,36 @@ export function EventHub({
               {groups.length > 1 ? ` in ${groups.length} areas` : ""}
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Link href={`${base}/practice`} className="card card-hover group flex flex-col gap-1.5 p-5 hover:border-brand-400">
-              <span className="text-2xl" aria-hidden>
-                🎯
-              </span>
-              <span className="font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-300">Practice by topic</span>
+          <div className={`grid gap-3 sm:grid-cols-2 ${reviewDue !== undefined ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+            <Link href={`${base}/practice`} className="card card-hover group flex flex-col gap-1.5 p-5">
+              <Glyph name="target" />
+              <span className="font-semibold">Practice by topic</span>
               <span className="text-sm text-zinc-600 dark:text-zinc-400">Pick topics and level. Answer and explanation after every question.</span>
             </Link>
-            <Link href={`${base}/practice?mode=test`} className="card card-hover group flex flex-col gap-1.5 p-5 hover:border-brand-400">
-              <span className="text-2xl" aria-hidden>
-                ⏱️
-              </span>
-              <span className="font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-300">Timed test</span>
+            <Link href={`${base}/practice?mode=test`} className="card card-hover group flex flex-col gap-1.5 p-5">
+              <Glyph name="clock" />
+              <span className="font-semibold">Timed test</span>
               <span className="text-sm text-zinc-600 dark:text-zinc-400">Tournament conditions with a clock, flags and a graded review. Shareable code.</span>
             </Link>
-            <Link href={`${base}/practice?mode=unlimited`} className="card card-hover group flex flex-col gap-1.5 p-5 hover:border-brand-400">
-              <span className="text-2xl" aria-hidden>
-                ♾️
-              </span>
-              <span className="font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-300">Unlimited</span>
+            <Link href={`${base}/practice?mode=unlimited`} className="card card-hover group flex flex-col gap-1.5 p-5">
+              <Glyph name="repeat" />
+              <span className="font-semibold">Unlimited</span>
               <span className="text-sm text-zinc-600 dark:text-zinc-400">Keep drilling. No repeats until you&apos;ve seen the whole bank.</span>
             </Link>
+            {reviewDue !== undefined && (
+              <Link href={`${base}/review`} className="card card-hover group flex flex-col gap-1.5 p-5">
+                <span className="flex items-start justify-between">
+                  <Glyph name="stack" />
+                  {reviewDue > 0 && <span className="chip bg-brand-600 tabular-nums text-white">{reviewDue} due</span>}
+                </span>
+                <span className="font-semibold">Spaced review</span>
+                <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                  {reviewDue > 0
+                    ? "Questions you've answered, brought back just as you're likely to forget them."
+                    : "Nothing due. Questions you answer come back after 1, 3, 7, 16 and 35 days."}
+                </span>
+              </Link>
+            )}
           </div>
         </section>
       )}
@@ -118,15 +129,19 @@ export function EventHub({
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {tools.map((t) => (
-              <Link key={t.id} href={t.href} className="card card-hover group flex items-center gap-4 p-4 hover:border-brand-400">
-                {t.image && (
+              <Link key={t.id} href={t.href} className="card card-hover group flex items-center gap-4 p-4">
+                {t.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={t.image} alt="" className="size-16 shrink-0 rounded-lg border border-zinc-200 bg-white object-contain dark:border-zinc-800" />
-                )}
+                  <img src={t.image} alt="" className="size-16 shrink-0 rounded-lg border border-black/[0.06] bg-white object-contain dark:border-white/[0.08]" />
+                ) : t.glyph ? (
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-600/10 dark:bg-brand-400/15">
+                    <Glyph name={t.glyph} className="" />
+                  </span>
+                ) : null}
                 <span className="min-w-0">
                   <span className="flex items-center gap-2">
-                    <span className="font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-300">{t.title}</span>
-                    {t.badge && <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{t.badge}</span>}
+                    <span className="font-semibold">{t.title}</span>
+                    {t.badge && <span className="chip bg-black/[0.05] text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">{t.badge}</span>}
                   </span>
                   <span className="mt-0.5 block text-sm text-zinc-600 dark:text-zinc-400">{t.description}</span>
                 </span>
@@ -166,8 +181,8 @@ export function EventHub({
               <h2 id="guide-h" className="text-lg font-semibold">
                 Study guide
               </h2>
-              <Link href={`${base}/guide`} className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
-                Read it all →
+              <Link href={`${base}/guide`} className="btn-link text-sm">
+                Read it all ›
               </Link>
             </div>
             <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -184,5 +199,25 @@ export function EventHub({
         )
       )}
     </div>
+  );
+}
+
+const GLYPHS = {
+  target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0-3.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z",
+  clock: "M12 21a8.25 8.25 0 1 0 0-16.5A8.25 8.25 0 0 0 12 21Zm0-12.75V12.75l3 1.5M9.75 2.25h4.5",
+  repeat: "M16.5 4.5 19.5 7.5l-3 3M19.5 7.5h-12a3 3 0 0 0-3 3v1.5M7.5 19.5l-3-3 3-3M4.5 16.5h12a3 3 0 0 0 3-3V12",
+  stack: "M6.75 7.5h10.5M8.25 4.5h7.5M5.25 10.5h13.5a1.5 1.5 0 0 1 1.5 1.5v6.75a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5V12a1.5 1.5 0 0 1 1.5-1.5Z",
+  flask: "M9.75 3h4.5M10.5 3v6.2L5.1 18.3A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.5-2.7L13.5 9.2V3M7.5 15h9",
+  grid: "M4.5 4.5h15v15h-15zM4.5 12h15M12 4.5v15",
+  helix: "M7.5 3c0 4.5 9 4.5 9 9s-9 4.5-9 9M16.5 3c0 4.5-9 4.5-9 9s9 4.5 9 9M9 6h6M9 18h6M8.25 12h7.5",
+  resistor: "M2.25 12h3l1.5-3 3 6 3-6 3 6 1.5-3h3",
+} as const;
+
+/** Thin line glyph in the accent colour (in place of emoji). */
+export function Glyph({ name, className = "mb-1" }: { name: keyof typeof GLYPHS; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} size-6 text-brand-600 dark:text-brand-400`} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={GLYPHS[name]} />
+    </svg>
   );
 }

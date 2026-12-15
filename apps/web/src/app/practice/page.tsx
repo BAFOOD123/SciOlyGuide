@@ -20,7 +20,7 @@ export default async function Practice({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Practice</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Practice</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Build a set or a timed test from one event or several. Every question has a checked answer and an explanation.
         </p>

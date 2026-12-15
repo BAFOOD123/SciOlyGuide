@@ -306,3 +306,25 @@ partner tournaments publishing tests directly into the app.
 2. **Audience:** individual students first, with coach and team tools later.
 3. **Divisions:** Division C first. ✅
 4. **Platform:** web app first. ✅ Native mobile comes later if needed.
+
+## 11. Visual design
+
+The interface follows Apple's Human Interface Guidelines rather than a generic "AI dashboard" look
+(indigo gradients, glowing cards, emoji headings, a different color per chip).
+
+- **One accent.** Apple system blue (`brand-600` #0071E3 for fills, `brand-700` #0066CC for links,
+  #2997FF in dark mode). Green and red appear only for right/wrong and the toggle switch; the topic,
+  category and level chips are neutral grey.
+- **Neutrals** are Apple's greys (`zinc` is remapped in `globals.css`: #F5F5F7 page, #D2D2D7
+  hairlines, #1C1C1E / #000 in dark mode). Cards are white on the grey page with a hairline border
+  and no drop shadow.
+- **Type** is the system font stack (SF Pro on Apple devices), semibold rather than bold, with the
+  tighter tracking Apple uses on large titles. Section labels (`.eyebrow`) are small grey text, not
+  colored kickers.
+- **Controls**: segmented controls for one-of-n choices, switches for on/off settings, round
+  selection marks in multi-select lists (`components/ui/controls.tsx`); pill buttons (filled, tinted,
+  grey) and `›` for links that navigate.
+- **Lists** are grouped: one rounded container with hairline separators (tests, topics), as in
+  Settings, instead of a stack of separate cards.
+- **Materials**: the top bar and the mobile tab bar are translucent with a background blur.
+

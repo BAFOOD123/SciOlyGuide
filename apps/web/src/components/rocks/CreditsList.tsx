@@ -5,7 +5,7 @@ export function CreditsList() {
   return (
     <>
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Photo and text credits</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Photo and text credits</h1>
         <p className="max-w-3xl text-zinc-600 dark:text-zinc-400">
           Specimen photos come from Wikimedia Commons under the licenses listed, resized for this app. Specimen summaries are excerpts from
           Wikipedia, available under{" "}

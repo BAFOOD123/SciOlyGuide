@@ -31,7 +31,7 @@ function Ring({ pct }: { pct: number }) {
         strokeDasharray={`${(pct / 100) * c} ${c}`}
         transform="rotate(-90 40 40)"
       />
-      <text x="40" y="45" textAnchor="middle" className="fill-zinc-900 text-[17px] font-bold dark:fill-zinc-100">
+      <text x="40" y="45" textAnchor="middle" className="fill-zinc-900 text-[17px] font-semibold dark:fill-zinc-100">
         {pct}%
       </text>
     </svg>
@@ -90,10 +90,10 @@ export function QuizReview({
       <section className="card flex flex-wrap items-center gap-6 p-6">
         <Ring pct={pct} />
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-sm font-medium text-brand-700 dark:text-brand-300">
+          <p className="eyebrow">
             {meta.title ?? (isTest ? "Timed test" : meta.mode === "unlimited" ? "Unlimited session" : meta.mode === "review" ? "Review" : "Practice set")} complete
           </p>
-          <h2 className="text-2xl font-bold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight">
             {score} of {total} correct
           </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">

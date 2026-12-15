@@ -32,7 +32,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="card p-4">
       <p className="text-xs uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className="text-2xl font-bold tabular-nums">{value}</p>
+      <p className="text-2xl font-semibold tabular-nums">{value}</p>
       {hint && <p className="text-xs text-zinc-500">{hint}</p>}
     </div>
   );
@@ -58,16 +58,16 @@ export function RmHub({ stats }: { stats: RmStats }) {
   return (
     <div className="space-y-10">
       <header className="space-y-2">
-        <p className="text-sm font-medium text-brand-600 dark:text-brand-300">Earth &amp; Space Science · Division C · 2026–27</p>
-        <h1 className="text-3xl font-bold tracking-tight">Rocks and Minerals</h1>
+        <p className="eyebrow">Earth &amp; Space Science · Division C · 2026–27</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Rocks and Minerals</h1>
         <blockquote className="max-w-3xl text-zinc-700 dark:text-zinc-300">
           “{RM_DESCRIPTION.text}”{" "}
           <a className="text-xs text-zinc-500 underline" href={RM_DESCRIPTION.url} target="_blank" rel="noreferrer">
             soinc.org
           </a>
         </blockquote>
-        <Link href="/events/rocks-and-minerals/guide" className="inline-flex text-sm font-medium text-brand-600 hover:underline dark:text-brand-300">
-          Read the full event guide →
+        <Link href="/events/rocks-and-minerals/guide" className="btn-link inline-flex text-sm">
+          Read the full event guide ›
         </Link>
         <p className="max-w-3xl text-sm text-zinc-600 dark:text-zinc-400">
           Covers all 129 specimens of the 2027 National Rocks & Minerals List. At the tournament you&apos;ll handle real specimens, so pair this with hands-on
@@ -90,7 +90,7 @@ export function RmHub({ stats }: { stats: RmStats }) {
           ))}
         </div>
         <div className="flex flex-col gap-3 p-5">
-          <h2 className="text-xl font-bold">Photo ID</h2>
+          <h2 className="text-xl font-semibold">Photo ID</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Name real specimens from photos: {PHOTO_COUNT} Wikimedia Commons photos covering the specimen list. Type the name or pick from look-alikes,
             use hints when stuck, and answer a follow-up about each specimen. Your mix-ups are tracked below.
@@ -227,14 +227,14 @@ export function RmHub({ stats }: { stats: RmStats }) {
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <Link href="/rocks-and-minerals/specimens" className="card card-hover block p-5 hover:border-brand-400">
-          <h2 className="font-semibold">Specimen gallery →</h2>
+        <Link href="/rocks-and-minerals/specimens" className="card card-hover block p-5">
+          <h2 className="font-semibold">Specimen gallery</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             All 129 specimens with hardness, streak, luster, cleavage, formation and uses. Search and filter by type, and see what you&apos;ve mastered.
           </p>
         </Link>
-        <Link href="/rocks-and-minerals/reference" className="card card-hover block p-5 hover:border-brand-400">
-          <h2 className="font-semibold">Reference tables →</h2>
+        <Link href="/rocks-and-minerals/reference" className="card card-hover block p-5">
+          <h2 className="font-semibold">Reference tables</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Mohs scale, igneous texture × composition grid, sedimentary and metamorphic classification, Bowen&apos;s series, grain sizes.
           </p>
@@ -310,13 +310,13 @@ export function RmHub({ stats }: { stats: RmStats }) {
 
       {stats.recent.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">Recent sessions</h2>
+          <h2 className="text-xl font-semibold">Recent sessions</h2>
           <div className="card divide-y divide-zinc-100 dark:divide-zinc-800">
             {stats.recent.map((r) => (
               <Link key={r.id} href={`/rocks-and-minerals/quiz/${r.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
                 <span className="w-40">{new Date(r.startedAt).toLocaleString()}</span>
                 <span className="chip bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{r.mode === "stations" ? "station test" : "practice"}</span>
-                <span className="ml-auto font-semibold tabular-nums">{r.finishedAt ? `${r.score}/${r.maxScore}` : "In progress →"}</span>
+                <span className="ml-auto font-semibold tabular-nums">{r.finishedAt ? `${r.score}/${r.maxScore}` : "In progress"}</span>
               </Link>
             ))}
           </div>

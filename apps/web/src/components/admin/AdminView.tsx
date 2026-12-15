@@ -23,8 +23,8 @@ export function AdminView({ data, meId, eventNames }: { data: AdminOverview; meI
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Site admin</p>
-          <h1 className="text-3xl font-bold tracking-tight">Admin dashboard</h1>
+          <p className="eyebrow">Site admin</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Admin dashboard</h1>
           <p className="text-sm text-zinc-500">Every account, team and question report. Updated {new Date(data.generatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -47,7 +47,7 @@ export function AdminView({ data, meId, eventNames }: { data: AdminOverview; meI
         <Stat label="Open reports" value={t.openReports} tone={t.openReports ? "text-amber-700 dark:text-amber-400" : undefined} sub="question problems" />
         <div className="card p-4">
           <p className="text-xs font-medium text-zinc-500">Sign-ups, 30 days</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{data.daily.signups.reduce((a, b) => a + b, 0)}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{data.daily.signups.reduce((a, b) => a + b, 0)}</p>
           <Sparkline values={data.daily.signups} label="Sign-ups per day over 30 days" className="mt-1 h-6 w-full" />
         </div>
       </section>

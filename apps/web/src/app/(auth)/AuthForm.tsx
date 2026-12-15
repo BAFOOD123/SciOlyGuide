@@ -16,7 +16,7 @@ export function AuthForm({ mode, action, next }: Props) {
   return (
     <form action={formAction} className="card mx-auto w-full max-w-sm space-y-4 p-6">
       <div>
-        <h1 className="text-xl font-bold">{signup ? "Create your account" : "Welcome back"}</h1>
+        <h1 className="text-xl font-semibold">{signup ? "Create your account" : "Welcome back"}</h1>
         <p className="mt-1 text-sm text-zinc-500">
           {signup
             ? "Free. Just a username and password, no email needed. Your progress saves to your account."

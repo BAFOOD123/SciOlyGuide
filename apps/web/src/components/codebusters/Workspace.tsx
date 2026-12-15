@@ -211,7 +211,7 @@ export function Workspace(props: WorkspaceProps) {
         aria-label={label}
       />
       {expected && wrong?.has(a) && (
-        <span className="absolute -bottom-4 left-0 right-0 text-center font-mono text-[11px] font-bold text-emerald-600">
+        <span className="absolute -bottom-4 left-0 right-0 text-center font-mono text-[11px] font-semibold text-emerald-600">
           {expected[a]}
         </span>
       )}

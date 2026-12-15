@@ -12,7 +12,7 @@ export function TeamsHome({ teams }: { teams: TeamSummary[] }) {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Teams</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Teams</h1>
         <p className="text-zinc-600 dark:text-zinc-400">
           Study with your Science Olympiad team: shared test assignments with due dates, a roster showing who&apos;s on which events, and a weekly leaderboard.
         </p>
@@ -23,14 +23,14 @@ export function TeamsHome({ teams }: { teams: TeamSummary[] }) {
           <h2 className="text-xl font-semibold">Your teams</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {teams.map((t) => (
-              <Link key={t.id} href={`/teams/${t.id}`} className="card card-hover flex items-center justify-between gap-3 p-4 hover:border-brand-400">
+              <Link key={t.id} href={`/teams/${t.id}`} className="card card-hover flex items-center justify-between gap-3 p-4">
                 <span>
                   <span className="block font-semibold">{t.name}</span>
                   <span className="text-sm text-zinc-500">
                     {t.members} member{t.members === 1 ? "" : "s"} · {ROLE[t.role]}
                   </span>
                 </span>
-                <span className="text-brand-700 dark:text-brand-300">→</span>
+                <span className="text-lg text-zinc-300 dark:text-zinc-600" aria-hidden>›</span>
               </Link>
             ))}
           </div>

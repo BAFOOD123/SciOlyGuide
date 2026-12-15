@@ -195,7 +195,7 @@ function BaconianTool({ puzzle, notes, setNote, readOnly }: ToolCtx) {
             }`}
           >
             {s}
-            {map[s] && <span className="text-[10px] font-bold">{map[s]}</span>}
+            {map[s] && <span className="text-[10px] font-semibold">{map[s]}</span>}
           </button>
         ))}
       </div>
@@ -213,7 +213,7 @@ function baconAnnotation(t: CipherTok, notes: ToolNotes): ReactNode {
   return (
     <span className="font-mono text-[10px] leading-4 text-zinc-500">
       {ab}
-      {letter && <span className="ml-0.5 font-bold text-brand-600 dark:text-brand-300">{letter}</span>}
+      {letter && <span className="ml-0.5 font-semibold text-brand-600 dark:text-brand-300">{letter}</span>}
     </span>
   );
 }

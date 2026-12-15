@@ -103,6 +103,53 @@ export function mistakeIds(answers: readonly AnswerRow[]): string[] {
     .map((a) => a.qid);
 }
 
+/**
+ * Spaced review (a Leitner system). Each question sits in a box; a correct
+ * answer given once it is due moves it up a box, a wrong answer sends it back
+ * to box 0. Box n waits REVIEW_DAYS[n] days before it comes due again, so
+ * missed questions return at once and well-known ones only every few weeks.
+ * Answering again before the question is due doesn't promote it: cramming the
+ * same question twice in one sitting isn't evidence it has stuck.
+ */
+export const REVIEW_DAYS = [0, 1, 3, 7, 16, 35] as const;
+
+export interface ReviewState {
+  qid: string;
+  event: string;
+  box: number;
+  lastAt: number;
+  dueAt: number;
+}
+
+const DAY_MS = 86_400_000;
+
+export function reviewStates(answers: readonly AnswerRow[]): ReviewState[] {
+  const byQid = new Map<string, AnswerRow[]>();
+  for (const a of answers) (byQid.get(a.qid) ?? byQid.set(a.qid, []).get(a.qid)!).push(a);
+  const out: ReviewState[] = [];
+  for (const [qid, rows] of byQid) {
+    rows.sort((a, b) => a.at - b.at);
+    let box = 0;
+    let dueAt = -Infinity;
+    for (const r of rows) {
+      if (!r.correct) box = 0;
+      else if (r.at >= dueAt) box = Math.min(box + 1, REVIEW_DAYS.length - 1);
+      dueAt = r.at + REVIEW_DAYS[box]! * DAY_MS;
+    }
+    const last = rows[rows.length - 1]!;
+    out.push({ qid, event: last.event, box, lastAt: last.at, dueAt });
+  }
+  return out;
+}
+
+/** qids due for review now: missed ones first, then the most overdue. */
+export function dueForReview(answers: readonly AnswerRow[], now = Date.now()): string[] {
+  return reviewStates(answers)
+    .filter((s) => s.dueAt <= now)
+    .sort((a, b) => a.box - b.box || a.dueAt - b.dueAt)
+    .map((s) => s.qid);
+}
+
 export function computeEventStats(bank: Bank, runs: readonly RunRow[], answers: readonly AnswerRow[], now = Date.now()): EventStats {
   const mine = answers.filter((a) => a.event === bank.event);
   const myRuns = runs.filter((r) => r.events.includes(bank.event));

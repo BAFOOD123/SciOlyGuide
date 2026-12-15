@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { EventStats } from "@sciolyguide/qbank";
 
 const pct = (c: number, n: number) => (n ? Math.round((c / n) * 100) : 0);
-const bar = (p: number) => (p >= 80 ? "bg-emerald-500" : p >= 60 ? "bg-amber-500" : "bg-red-500");
+/** One accent for every bar; the number beside it carries the meaning. */
+const bar = (_p: number) => "bg-brand-600";
 
 const MODE_LABEL: Record<string, string> = { practice: "Practice", test: "Timed test", unlimited: "Unlimited", review: "Review" };
 
@@ -47,7 +48,7 @@ export function EventProgress({ stats, practiceHref, mistakesHref }: { stats: Ev
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             <dt className="text-xs text-zinc-500">{k}</dt>
-            <dd className="text-2xl font-bold tabular-nums">{v}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{v}</dd>
           </div>
         ))}
       </dl>
@@ -81,9 +82,10 @@ export function EventProgress({ stats, practiceHref, mistakesHref }: { stats: Ev
                   <Link
                     key={t.topic}
                     href={`${practiceHref}${practiceHref.includes("?") ? "&" : "?"}topics=${encodeURIComponent(t.topic)}`}
-                    className="chip border border-red-200 bg-red-50 py-1 text-red-800 hover:border-red-400 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+                    className="chip bg-black/[0.05] py-1 text-zinc-800 transition-colors hover:bg-black/[0.09] dark:bg-white/[0.08] dark:text-zinc-200 dark:hover:bg-white/[0.12]"
                   >
-                    {t.label} · {pct(t.correct, t.answered)}%
+                    {t.label}
+                    <span className="tabular-nums text-red-600 dark:text-red-400">{pct(t.correct, t.answered)}%</span>
                   </Link>
                 ))}
               </div>
@@ -97,7 +99,7 @@ export function EventProgress({ stats, practiceHref, mistakesHref }: { stats: Ev
                   <Link
                     key={t.topic}
                     href={`${practiceHref}${practiceHref.includes("?") ? "&" : "?"}topics=${encodeURIComponent(t.topic)}`}
-                    className="chip border border-zinc-200 py-1 text-zinc-700 hover:border-brand-400 dark:border-zinc-700 dark:text-zinc-300"
+                    className="chip py-1 text-zinc-600 ring-1 ring-inset ring-black/[0.08] transition-colors hover:bg-black/[0.04] dark:text-zinc-300 dark:ring-white/[0.12] dark:hover:bg-white/[0.06]"
                   >
                     {t.label}
                   </Link>
@@ -107,11 +109,11 @@ export function EventProgress({ stats, practiceHref, mistakesHref }: { stats: Ev
             </div>
           )}
           {stats.mistakes > 0 && mistakesHref && (
-            <Link href={mistakesHref} className="flex items-center justify-between rounded-xl border border-zinc-200 px-3 py-2 text-sm hover:border-brand-400 dark:border-zinc-700">
+            <Link href={mistakesHref} className="flex items-center justify-between rounded-xl bg-black/[0.04] px-3 py-2.5 text-sm transition-colors hover:bg-black/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09]">
               <span>
                 <strong>{stats.mistakes}</strong> question{stats.mistakes === 1 ? "" : "s"} to re-learn
               </span>
-              <span className="font-medium text-brand-700 dark:text-brand-300">Review mistakes →</span>
+              <span className="font-medium text-brand-700 dark:text-brand-300">Review mistakes ›</span>
             </Link>
           )}
         </div>

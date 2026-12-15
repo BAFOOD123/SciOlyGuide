@@ -2,11 +2,11 @@ import Link from "next/link";
 import { KIND_LABEL, RELEVANCE_LABEL, SOURCE_LABEL, hasKey, seasonLabel, type FileKind, type OfficialTest, type Relevance } from "@/lib/official-tests-shared";
 
 const REL_STYLE: Record<Relevance, string> = {
-  season: "bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200",
-  topics: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200",
-  overlap: "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200",
-  recent: "bg-sky-50 text-sky-800 dark:bg-sky-950/40 dark:text-sky-200",
-  older: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+  season: "bg-brand-600 text-white",
+  topics: "bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300",
+  overlap: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  recent: "bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300",
+  older: "text-zinc-500 ring-1 ring-inset ring-black/[0.1] dark:text-zinc-400 dark:ring-white/[0.15]",
 };
 
 export function RelevanceChip({ r }: { r: Relevance }) {
@@ -22,17 +22,20 @@ export function fileSummary(t: OfficialTest): string {
     .join(" · ");
 }
 
+/** Grouped-list container for TestRow (one rounded group, hairlines between rows). */
+export const TEST_LIST = "card divide-y divide-black/[0.06] overflow-hidden dark:divide-white/[0.07]";
+
 /** One test in a list: links to its page, where it can be taken on a timer. */
 export function TestRow({ test, eventName, graded, best }: { test: OfficialTest; eventName?: string; graded?: boolean; best?: { score: number; max: number } }) {
   const files = fileSummary(test);
   return (
     <li>
-      <Link href={`/tests/${test.id}`} className="card card-hover group flex flex-wrap items-center gap-x-4 gap-y-1.5 p-3.5 hover:border-brand-400 sm:flex-nowrap">
+      <Link href={`/tests/${test.id}`} className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 transition-colors hover:bg-zinc-50 sm:flex-nowrap dark:hover:bg-white/[0.04]">
         <span className="w-16 shrink-0 text-sm tabular-nums text-zinc-500" title={`Season ${test.season}`}>
           {seasonLabel(test.season)}
         </span>
         <span className="min-w-0 flex-1 basis-56">
-          <span className="block font-medium leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300">
+          <span className="block font-medium leading-snug">
             {eventName ? `${eventName} · ` : ""}
             {test.tournament}
           </span>
@@ -47,9 +50,12 @@ export function TestRow({ test, eventName, graded, best }: { test: OfficialTest;
               {Math.round((100 * best.score) / best.max)}%
             </span>
           )}
-          {graded && <span className="chip bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-200">Auto-graded</span>}
+          {graded && <span className="chip bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">Auto-graded</span>}
           <RelevanceChip r={test.relevance} />
-          {hasKey(test) ? <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">Key</span> : null}
+          {hasKey(test) ? <span className="chip text-zinc-500 dark:text-zinc-400">Key</span> : null}
+          <svg viewBox="0 0 8 14" className="ml-1 h-3 w-2 text-zinc-300 dark:text-zinc-600" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m1.5 1.5 5 5.5-5 5.5" />
+          </svg>
         </span>
       </Link>
     </li>

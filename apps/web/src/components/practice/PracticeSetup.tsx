@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SelectMark, Segmented, Switch } from "@/components/ui/controls";
 import { encodeShare, LEVEL_NAMES, topicCount, type Catalog, type Format, type Level, type QuizConfig } from "@sciolyguide/qbank";
 
 export type RunKind = "practice" | "test" | "unlimited";
@@ -139,24 +140,9 @@ export function PracticeSetup({
 
   return (
     <div className="space-y-5">
-      <section className="card p-5">
-        <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Mode">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="radio"
-              aria-checked={mode === m.id}
-              onClick={() => switchMode(m.id)}
-              className={`rounded-xl border p-3 text-left transition ${
-                mode === m.id ? "border-brand-500 bg-brand-50 ring-1 ring-brand-500 dark:bg-brand-950/40" : "border-zinc-300 hover:border-brand-400 dark:border-zinc-700"
-              }`}
-            >
-              <span className="block font-semibold">{m.label}</span>
-              <span className="mt-0.5 block text-xs text-zinc-600 dark:text-zinc-400">{m.hint}</span>
-            </button>
-          ))}
-        </div>
+      <section className="space-y-2">
+        <Segmented stretch label="Mode" value={mode} onChange={switchMode} options={MODES.map((m) => ({ value: m.id, label: m.label }))} className="w-full sm:max-w-md" />
+        <p className="text-[13px] text-zinc-500">{MODES.find((m) => m.id === mode)!.hint}</p>
       </section>
 
       {multiEvent && (
@@ -174,8 +160,8 @@ export function PracticeSetup({
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleEvent(c.event)}
-                  className={`rounded-full border px-3 py-1.5 text-sm transition ${
-                    on ? "border-brand-500 bg-brand-600 text-white" : "border-zinc-300 hover:border-brand-400 dark:border-zinc-700"
+                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    on ? "bg-brand-600 text-white" : "bg-black/[0.05] text-zinc-700 hover:bg-black/[0.08] dark:bg-white/[0.08] dark:text-zinc-200 dark:hover:bg-white/[0.12]"
                   }`}
                 >
                   {c.name}
@@ -202,7 +188,7 @@ export function PracticeSetup({
                 {selectedHere > 0 && (
                   <button
                     type="button"
-                    className="font-medium text-brand-700 hover:underline dark:text-brand-300"
+                    className="btn-link"
                     onClick={() => setTopics(new Set([...topics].filter((t) => !t.startsWith(c.event + ":"))))}
                   >
                     Clear
@@ -214,14 +200,14 @@ export function PracticeSetup({
               {[...groups].map(([g, ts]) => {
                 const keys = ts.map((t) => `${c.event}:${t.slug}`);
                 return (
-                  <div key={g} className="card p-4">
-                    <div className="mb-2.5 flex items-center justify-between gap-2">
-                      <h4 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{g}</h4>
-                      <button type="button" onClick={() => toggleGroup(keys)} className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">
+                  <div key={g} className="card p-2">
+                    <div className="flex items-center justify-between gap-2 px-2.5 pb-1 pt-1.5">
+                      <h4 className="text-[13px] font-semibold text-zinc-500">{g}</h4>
+                      <button type="button" onClick={() => toggleGroup(keys)} className="btn-link text-[13px]">
                         {keys.every((k) => topics.has(k)) ? "Deselect all" : "Select all"}
                       </button>
                     </div>
-                    <div className="grid gap-1.5 sm:grid-cols-2">
+                    <div className="grid sm:grid-cols-2">
                       {ts.map((t) => {
                         const key = `${c.event}:${t.slug}`;
                         const on = topics.has(key);
@@ -230,14 +216,15 @@ export function PracticeSetup({
                         return (
                           <label
                             key={t.slug}
-                            className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm transition ${
-                              on ? "border-brand-500 bg-brand-50 dark:bg-brand-950/40" : "border-zinc-200 hover:border-brand-400 dark:border-zinc-800"
-                            } ${locked ? "opacity-50" : ""}`}
+                            className={`flex cursor-pointer items-center gap-3 rounded-[10px] px-2.5 py-2 text-sm transition-colors hover:bg-black/[0.035] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500/40 dark:hover:bg-white/[0.05] ${
+                              locked ? "opacity-45" : ""
+                            }`}
                             title={locked ? `${LEVEL_NAMES[t.level]} and above only` : undefined}
                           >
-                            <input type="checkbox" className="size-4 accent-brand-600" checked={on} onChange={() => toggleTopic(key)} />
-                            <span className="min-w-0 flex-1 leading-tight">{t.label}</span>
-                            <span className="shrink-0 text-[11px] tabular-nums text-zinc-400">
+                            <input type="checkbox" className="sr-only" checked={on} onChange={() => toggleTopic(key)} />
+                            <SelectMark on={on} />
+                            <span className="min-w-0 flex-1 leading-snug">{t.label}</span>
+                            <span className="shrink-0 text-[12px] tabular-nums text-zinc-400">
                               {t.generators > 0 && generated && !locked ? "∞" : n}
                             </span>
                           </label>
@@ -253,100 +240,71 @@ export function PracticeSetup({
       })}
 
       {chosen.length > 0 && (
-        <section className="card grid gap-5 p-5 md:grid-cols-2">
+        <section className="card grid grid-cols-1 gap-x-8 gap-y-5 p-5 md:grid-cols-2 [&>*]:min-w-0">
           {mode !== "unlimited" && (
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-semibold">Questions</legend>
-              <div className="flex flex-wrap gap-1.5">
-                {COUNTS[mode].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    aria-pressed={count === n}
-                    onClick={() => {
-                      setCount(n);
-                      if (mode === "test") setMinutes(defaultMinutes(n));
-                      setShare(null);
-                    }}
-                    className={`min-w-12 rounded-lg border px-3 py-1.5 text-sm tabular-nums ${count === n ? "border-brand-500 bg-brand-600 text-white" : "border-zinc-300 dark:border-zinc-700"}`}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <div>
+              <p className="mb-1.5 text-[13px] font-semibold text-zinc-500">Questions</p>
+              <Segmented
+                label="Number of questions"
+                value={count}
+                onChange={(n) => {
+                  setCount(n);
+                  if (mode === "test") setMinutes(defaultMinutes(n));
+                  setShare(null);
+                }}
+                options={COUNTS[mode].map((n) => ({ value: n, label: n }))}
+              />
+            </div>
           )}
           {mode === "test" && (
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-semibold">Time limit</legend>
-              <div className="flex flex-wrap gap-1.5">
-                {MINUTES.map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    aria-pressed={minutes === m}
-                    onClick={() => {
-                      setMinutes(m);
-                      setShare(null);
-                    }}
-                    className={`rounded-lg border px-3 py-1.5 text-sm ${minutes === m ? "border-brand-500 bg-brand-600 text-white" : "border-zinc-300 dark:border-zinc-700"}`}
-                  >
-                    {m ? `${m} min` : "Untimed"}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold">Tournament level</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {([1, 2, 3] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={level === l}
-                  onClick={() => {
-                    setLevel(l);
-                    setShare(null);
-                  }}
-                  className={`rounded-lg border px-3 py-1.5 text-sm ${level === l ? "border-brand-500 bg-brand-600 text-white" : "border-zinc-300 dark:border-zinc-700"}`}
-                >
-                  {LEVEL_NAMES[l]}
-                </button>
-              ))}
+            <div>
+              <p className="mb-1.5 text-[13px] font-semibold text-zinc-500">Time limit</p>
+              <Segmented
+                label="Time limit"
+                value={minutes}
+                onChange={(m) => {
+                  setMinutes(m);
+                  setShare(null);
+                }}
+                options={MINUTES.map((m) => ({ value: m, label: m ? `${m} min` : "None" }))}
+              />
             </div>
-            <p className="mt-1 text-xs text-zinc-500">
+          )}
+          <div>
+            <p className="mb-1.5 text-[13px] font-semibold text-zinc-500">Tournament level</p>
+            <Segmented
+              label="Tournament level"
+              value={level}
+              onChange={(l) => {
+                setLevel(l);
+                setShare(null);
+              }}
+              options={([1, 2, 3] as const).map((l) => ({ value: l, label: LEVEL_NAMES[l] }))}
+            />
+            <p className="mt-1.5 text-xs text-zinc-500">
               {level === 3 ? "Every topic, including National-only material." : `Only topics in the ${LEVEL_NAMES[level]} rules.`}
             </p>
-          </fieldset>
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold">Answer format</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {FORMATS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={format === f.id}
-                  title={f.hint}
-                  onClick={() => {
-                    setFormat(f.id);
-                    setShare(null);
-                  }}
-                  className={`rounded-lg border px-3 py-1.5 text-sm ${format === f.id ? "border-brand-500 bg-brand-600 text-white" : "border-zinc-300 dark:border-zinc-700"}`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-1 text-xs text-zinc-500">{FORMATS.find((f) => f.id === format)!.hint}</p>
-          </fieldset>
+          </div>
+          <div>
+            <p className="mb-1.5 text-[13px] font-semibold text-zinc-500">Answer format</p>
+            <Segmented
+              label="Answer format"
+              value={format}
+              onChange={(f) => {
+                setFormat(f);
+                setShare(null);
+              }}
+              options={FORMATS.map((f) => ({ value: f.id, label: f.label, title: f.hint }))}
+            />
+            <p className="mt-1.5 text-xs text-zinc-500">{FORMATS.find((f) => f.id === format)!.hint}</p>
+          </div>
           {chosen.some((c) => c.generators > 0) && (
-            <label className="flex items-start gap-2.5 text-sm md:col-span-2">
-              <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={generated} onChange={(e) => setGenerated(e.target.checked)} />
+            <label className="flex cursor-pointer items-center justify-between gap-4 border-t border-black/[0.06] pt-4 text-sm md:col-span-2 dark:border-white/[0.08]">
               <span>
-                <span className="font-semibold">Include worked calculation problems</span>
+                <span className="font-medium">Worked calculation problems</span>
                 <span className="block text-xs text-zinc-500">Fresh numbers every time, each with a step-by-step solution the app has checked.</span>
               </span>
+              <Switch checked={generated} onChange={setGenerated} label="Include worked calculation problems" />
             </label>
           )}
         </section>
@@ -372,7 +330,7 @@ export function PracticeSetup({
                 : `${Math.min(count, unlimitedGen ? count : available)} of ${available}${unlimitedGen ? "+" : ""} matching questions${mode === "test" && minutes ? ` · ${minutes} min` : ""}`}
           </span>
           {mode !== "unlimited" && !tooFew && (
-            <button type="button" className="ml-auto text-sm font-medium text-brand-700 hover:underline dark:text-brand-300" onClick={makeShare}>
+            <button type="button" className="btn-link ml-auto text-sm" onClick={makeShare}>
               Share as a test code
             </button>
           )}
@@ -380,7 +338,7 @@ export function PracticeSetup({
       )}
 
       {share && (
-        <div className="card space-y-3 border-brand-200 p-4 dark:border-brand-900">
+        <div className="card space-y-3 p-4">
           <p className="text-sm">
             Anyone with this link gets <strong>exactly the same {mode === "test" ? "test" : "questions"}</strong> — handy for a team quiz or a study group.
           </p>

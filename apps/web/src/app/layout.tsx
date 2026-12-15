@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
 import { dbConfig } from "@/lib/db/config";
@@ -10,9 +9,6 @@ import { THEME_SCRIPT, ThemeSwitch } from "@/components/shell/theme";
 import { signOut } from "./(auth)/actions";
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-
 export const metadata: Metadata = {
   title: { default: "SciOlyGuide", template: "%s · SciOlyGuide" },
   description:
@@ -21,8 +17,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   viewportFit: "cover",
 };
@@ -30,7 +26,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -39,20 +35,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         {dbConfig().ephemeral && (
-          <div role="note" className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-950 dark:bg-amber-900/50 dark:text-amber-100">
+          <div role="note" className="bg-zinc-900 px-4 py-1.5 text-center text-xs text-zinc-200 dark:bg-zinc-800">
             Preview site: accounts and progress are temporary and reset when the server restarts.
           </div>
         )}
-        <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
-            <Link href={user ? "/dashboard" : "/"} className="mr-1 flex shrink-0 items-center gap-2 font-bold tracking-tight sm:mr-3">
-              <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-fuchsia-600 font-mono text-sm font-bold text-white shadow-sm shadow-brand-700/30">
-                S
-              </span>
-              <span>SciOlyGuide</span>
-              <span className="chip hidden whitespace-nowrap bg-brand-100 text-brand-800 md:inline-flex dark:bg-brand-900/60 dark:text-brand-200">
-                Div C · 2027
-              </span>
+        <header className="material sticky top-0 z-40 border-b border-black/[0.08] dark:border-white/[0.1]">
+          <div className="mx-auto flex h-13 max-w-6xl items-center gap-2 px-4">
+            <Link href={user ? "/dashboard" : "/"} className="mr-1 flex shrink-0 items-baseline gap-2 sm:mr-4" aria-label="SciOlyGuide home">
+              <span className="text-[17px] font-semibold tracking-[-0.02em]">SciOlyGuide</span>
+              <span className="hidden whitespace-nowrap text-xs text-zinc-500 md:inline">Division C · 2027</span>
             </Link>
             {user && (
               <div className="hidden sm:block">
@@ -82,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" className="mx-auto max-w-6xl px-4 py-8">
           {children}
         </main>
-        <footer className={`mx-auto max-w-6xl px-4 text-xs text-zinc-500 ${user ? "pb-24 sm:pb-10" : "pb-10"}`}>
+        <footer className={`mx-auto max-w-6xl border-t border-black/[0.08] px-4 pt-5 text-xs leading-relaxed text-zinc-500 dark:border-white/[0.1] ${user ? "pb-24 sm:pb-10" : "pb-10"}`}>
           SciOlyGuide is a free, student-made study tool. Not affiliated with or endorsed by Science Olympiad, Inc.
           Official rules are at{" "}
           <a className="underline" href="https://www.soinc.org" target="_blank" rel="noreferrer">

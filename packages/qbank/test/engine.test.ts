@@ -4,6 +4,7 @@ import {
   computeEventStats,
   computeOverview,
   decodeShare,
+  dueForReview,
   encodeShare,
   grade,
   mistakeIds,
@@ -11,6 +12,7 @@ import {
   numericMatches,
   parseNumber,
   poolSize,
+  reviewStates,
   sigfig,
   streakFrom,
   textMatches,
@@ -130,6 +132,26 @@ describe("stats", () => {
       { event: "e", topic: "t", qid: "b", correct: false, at: 3 },
     ];
     expect(mistakeIds(rows)).toEqual(["b"]);
+  });
+  it("schedules spaced review with Leitner boxes", () => {
+    const D = 86_400_000;
+    const t0 = 1_700_000_000_000;
+    const row = (qid: string, correct: boolean, at: number) => ({ event: "e", topic: "t", qid, correct, at });
+    const rows = [
+      row("missed", true, t0),
+      row("missed", false, t0 + 2 * D), // wrong → box 0, due at once
+      row("known", true, t0), // box 1, due t0+1d
+      row("known", true, t0 + 1 * D), // due → box 2, due +3d
+      row("known", true, t0 + 1 * D + 1000), // early: no promotion
+      row("fresh", true, t0 + 4 * D), // box 1, due t0+5d
+    ];
+    const states = Object.fromEntries(reviewStates(rows).map((s) => [s.qid, s]));
+    expect(states.missed!.box).toBe(0);
+    expect(states.known!.box).toBe(2);
+    expect(states.known!.dueAt).toBe(t0 + 1 * D + 1000 + 3 * D);
+    expect(dueForReview(rows, t0 + 4.5 * D)).toEqual(["missed", "known"]);
+    expect(dueForReview(rows, t0 + 5 * D)).toEqual(["missed", "fresh", "known"]); // lower box (weaker) first
+    expect(dueForReview(rows, t0 + 2 * D)).toEqual(["missed"]);
   });
   it("computes per-event and overview stats", () => {
     const bank = bankFor("anatomy-physiology")!;

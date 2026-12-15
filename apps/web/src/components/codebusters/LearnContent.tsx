@@ -10,8 +10,8 @@ export function LearnContent({ type, practiceHref }: { type: CipherType; practic
   return (
     <>
       <header className="space-y-2">
-        <p className="text-sm font-medium text-brand-600 dark:text-brand-300">{info.family}</p>
-        <h1 className="text-3xl font-bold tracking-tight [text-wrap:balance]">How to solve {info.name}</h1>
+        <p className="eyebrow">{info.family}</p>
+        <h1 className="text-3xl font-semibold tracking-tight [text-wrap:balance]">How to solve {info.name}</h1>
         <p className="text-lg text-zinc-600 dark:text-zinc-400">{guide.summary}</p>
       </header>
 
@@ -45,11 +45,11 @@ export function LearnContent({ type, practiceHref }: { type: CipherType; practic
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Method</h2>
+        <h2 className="text-xl font-semibold">Method</h2>
         <ol className="space-y-3">
           {guide.steps.map((s, i) => (
             <li key={i} className="flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
                 {i + 1}
               </span>
               <span className="pt-0.5">{s}</span>
@@ -58,7 +58,7 @@ export function LearnContent({ type, practiceHref }: { type: CipherType; practic
         </ol>
       </section>
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Tips</h2>
+        <h2 className="text-xl font-semibold">Tips</h2>
         <ul className="list-disc space-y-2 pl-5">
           {guide.tips.map((t, i) => (
             <li key={i}>{t}</li>
@@ -66,7 +66,7 @@ export function LearnContent({ type, practiceHref }: { type: CipherType; practic
         </ul>
       </section>
       <a href={practiceHref} className="btn btn-primary">
-        Practice {info.name} →
+        Practice {info.name}
       </a>
     </>
   );

@@ -71,11 +71,11 @@ function Practice({ view }: { view: SessionView }) {
             </button>
           ) : last ? (
             <form action={finishRm.bind(null, view.id)}>
-              <button className="btn btn-primary">See results →</button>
+              <button className="btn btn-primary">See results</button>
             </form>
           ) : (
             <button className="btn btn-primary" onClick={() => setIndex((i) => i + 1)}>
-              Next question →
+              Next question
             </button>
           )}
           {index > 0 && (
@@ -154,7 +154,7 @@ function Stations({ view }: { view: SessionView }) {
       <div className="card sticky top-16 z-30 flex flex-wrap items-center gap-4 px-4 py-3">
         <div>
           <p className="text-xs uppercase tracking-wide text-zinc-500">Station</p>
-          <p className="text-2xl font-bold tabular-nums">
+          <p className="text-2xl font-semibold tabular-nums">
             {station + 1}
             <span className="text-base font-medium text-zinc-500"> / {view.stationCount}</span>
           </p>
@@ -162,14 +162,14 @@ function Stations({ view }: { view: SessionView }) {
         {timed && (
           <div>
             <p className="text-xs uppercase tracking-wide text-zinc-500">Rotate in</p>
-            <p className={`font-mono text-2xl font-bold tabular-nums ${remaining < 15_000 ? "text-red-600 dark:text-red-400" : ""}`}>{fmt(remaining)}</p>
+            <p className={`font-mono text-2xl font-semibold tabular-nums ${remaining < 15_000 ? "text-red-600 dark:text-red-400" : ""}`}>{fmt(remaining)}</p>
           </div>
         )}
         <p className="text-sm text-zinc-500">{answered} answered</p>
         <div className="ml-auto flex gap-2">
           {!timed && station < view.stationCount - 1 && (
             <button className="btn btn-secondary" onClick={() => setManual((m) => m + 1)}>
-              Next station →
+              Next station
             </button>
           )}
           <ConfirmButton className="btn btn-primary" disabled={pending} onConfirm={finish} confirmLabel="Click again to finish">
@@ -199,7 +199,7 @@ export function QuizReview({ view, score }: { view: SessionView; score: number }
       <div className="card flex flex-wrap items-end gap-6 p-6">
         <div>
           <p className="text-sm text-zinc-500">{view.mode === "stations" ? `Station test · ${view.stationCount} stations` : "Practice set"}</p>
-          <p className="text-5xl font-bold tabular-nums">
+          <p className="text-5xl font-semibold tabular-nums">
             {score}
             <span className="text-2xl text-zinc-500">/{total}</span>
           </p>

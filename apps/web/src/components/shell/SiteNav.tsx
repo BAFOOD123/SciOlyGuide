@@ -29,7 +29,7 @@ export function SiteNav({ isAdmin = false }: { isAdmin?: boolean }) {
             key={n.href}
             href={n.href}
             aria-current={on ? "page" : undefined}
-            className={`btn whitespace-nowrap px-2.5 sm:px-3 ${on ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50" : "btn-ghost"}`}
+            className={`rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors ${on ? "font-medium text-zinc-900 dark:text-white" : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"}`}
           >
             {n.label}
           </Link>
@@ -56,7 +56,7 @@ export function UserMenu({ name, isAdmin = false, signOut }: { name: string; isA
     };
   }, [open]);
   const initial = name.trim().charAt(0).toUpperCase() || "?";
-  const item = "flex w-full items-center rounded-lg px-3 py-2 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800";
+  const item = "flex w-full items-center rounded-md px-3 py-1.5 text-left text-sm hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600";
   return (
     <div ref={box} className="relative">
       <button
@@ -65,17 +65,17 @@ export function UserMenu({ name, isAdmin = false, signOut }: { name: string; isA
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account menu for ${name}`}
-        className="grid size-8 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-800 ring-brand-500 hover:ring-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:bg-brand-900 dark:text-brand-100"
+        className="grid size-8 place-items-center rounded-full bg-zinc-200 text-[13px] font-semibold text-zinc-700 transition-colors hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:bg-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-600"
       >
         {initial}
       </button>
       {open && (
-        <div role="menu" className="card absolute right-0 top-10 z-50 w-60 p-1.5 shadow-lg">
+        <div role="menu" className="material absolute right-0 top-10 z-50 w-60 rounded-xl border border-black/[0.08] p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.12)] dark:border-white/[0.1]">
           <div className="px-3 pb-2 pt-1.5">
             <div className="text-xs text-zinc-500">Signed in as</div>
             <div className="truncate font-semibold">{name}</div>
           </div>
-          <div className="border-t border-zinc-200 pt-1 dark:border-zinc-800">
+          <div className="border-t border-black/[0.08] pt-1 dark:border-white/[0.1]">
             {[
               ...(isAdmin ? [["/admin", "Admin dashboard"]] : []),
               ["/bookmarks", "Bookmarks"],
@@ -88,12 +88,12 @@ export function UserMenu({ name, isAdmin = false, signOut }: { name: string; isA
               </Link>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-zinc-200 px-3 py-2 dark:border-zinc-800">
+          <div className="flex items-center justify-between gap-2 border-t border-black/[0.08] px-3 py-2 dark:border-white/[0.1]">
             <span className="text-xs text-zinc-500">Theme</span>
             <ThemeSwitch compact />
           </div>
-          <form action={signOut} className="border-t border-zinc-200 pt-1 dark:border-zinc-800">
-            <button role="menuitem" className={`${item} text-red-600 dark:text-red-400`}>
+          <form action={signOut} className="border-t border-black/[0.08] pt-1 dark:border-white/[0.1]">
+            <button role="menuitem" className={item}>
               Sign out
             </button>
           </form>

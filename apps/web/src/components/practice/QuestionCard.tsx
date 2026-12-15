@@ -83,16 +83,16 @@ export function QuestionCard({
 
   return (
     <article className="card overflow-hidden" aria-labelledby={`q-${item.qid}`}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-5 py-3 text-xs dark:border-zinc-800">
+      <div className="flex flex-wrap items-center gap-2 border-b border-black/[0.06] px-5 py-3 text-xs dark:border-white/[0.08]">
         <span className="font-semibold text-zinc-700 dark:text-zinc-300">
           Question {index + 1}
           {total ? <span className="font-normal text-zinc-500"> of {total}</span> : null}
         </span>
-        {showEvent && <span className="chip bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-200">{labels.events[item.event] ?? item.event}</span>}
-        <span className="chip bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{topicName(labels, item)}</span>
-        {item.level > 1 && <span className="chip bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">{LEVEL_NAMES[item.level]}+</span>}
+        {showEvent && <span className="chip bg-brand-600/10 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300">{labels.events[item.event] ?? item.event}</span>}
+        <span className="chip bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300">{topicName(labels, item)}</span>
+        {item.level > 1 && <span className="chip bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300">{LEVEL_NAMES[item.level]}+</span>}
         {item.source === "generated" && (
-          <span className="chip bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200" title="A calculation problem with fresh numbers each time, solved and checked by the app">
+          <span className="chip bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300" title="A calculation problem with fresh numbers each time, solved and checked by the app">
             Worked problem
           </span>
         )}
@@ -102,7 +102,7 @@ export function QuestionCard({
               type="button"
               onClick={onFlag}
               aria-pressed={!!flagged}
-              className={`rounded-lg px-2 py-1 font-medium transition ${flagged ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
+              className={`rounded-lg px-2 py-1 font-medium transition ${flagged ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" : "text-zinc-500 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"}`}
               title="Flag for review (F)"
             >
               {flagged ? "⚑ Flagged" : "⚐ Flag"}
@@ -113,7 +113,7 @@ export function QuestionCard({
               type="button"
               onClick={onBookmark}
               aria-pressed={!!bookmarked}
-              className={`rounded-lg px-2 py-1 font-medium transition ${bookmarked ? "text-brand-700 dark:text-brand-300" : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
+              className={`rounded-lg px-2 py-1 font-medium transition ${bookmarked ? "text-brand-700 dark:text-brand-300" : "text-zinc-500 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"}`}
               title={bookmarked ? "Remove bookmark (B)" : "Bookmark (B)"}
             >
               {bookmarked ? "★ Saved" : "☆ Save"}
@@ -135,11 +135,11 @@ export function QuestionCard({
             {item.choices!.map((c, i) => {
               const sel = chosen.has(i);
               const isAns = answerSet.has(i);
-              let tone = "border-zinc-300 hover:border-brand-400 hover:bg-brand-50/50 dark:border-zinc-700 dark:hover:bg-brand-950/30";
-              if (!reveal && sel) tone = "border-brand-500 bg-brand-50 ring-1 ring-brand-500 dark:bg-brand-950/50";
-              if (reveal && isAns) tone = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40";
-              else if (reveal && sel) tone = "border-red-500 bg-red-50 dark:bg-red-950/40";
-              else if (reveal) tone = "border-zinc-200 opacity-70 dark:border-zinc-800";
+              let tone = "border-black/[0.1] hover:bg-black/[0.025] dark:border-white/[0.12] dark:hover:bg-white/[0.04]";
+              if (!reveal && sel) tone = "border-brand-600 bg-brand-600/[0.06] ring-1 ring-brand-600 dark:border-brand-400 dark:bg-brand-400/10 dark:ring-brand-400";
+              if (reveal && isAns) tone = "border-emerald-500 bg-emerald-500/[0.07] ring-1 ring-emerald-500 dark:bg-emerald-400/10";
+              else if (reveal && sel) tone = "border-red-500 bg-red-500/[0.06] dark:bg-red-400/10";
+              else if (reveal) tone = "border-black/[0.06] text-zinc-500 dark:border-white/[0.08]";
               return (
                 <button
                   key={i}
@@ -151,9 +151,9 @@ export function QuestionCard({
                   className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left text-[15px] transition disabled:cursor-default ${tone}`}
                 >
                   <span
-                    className={`mt-0.5 grid size-6 shrink-0 place-items-center ${item.kind === "multi" ? "rounded-md" : "rounded-full"} border text-xs font-bold ${
+                    className={`mt-0.5 grid size-6 shrink-0 place-items-center ${item.kind === "multi" ? "rounded-md" : "rounded-full"} border text-xs font-semibold ${
                       sel ? "border-brand-600 bg-brand-600 text-white" : "border-zinc-300 text-zinc-500 dark:border-zinc-600"
-                    } ${reveal && isAns ? "!border-emerald-600 !bg-emerald-600 !text-white" : ""}`}
+                    } ${reveal && isAns ? "!border-emerald-600 !bg-emerald-600 !text-white" : reveal && sel ? "!border-red-500 !bg-red-500 !text-white" : ""}`}
                     aria-hidden
                   >
                     {LETTERS[i]}
@@ -199,13 +199,8 @@ export function QuestionCard({
         )}
 
         {reveal && (
-          <div
-            className={`rounded-xl border p-4 text-sm ${
-              isRight ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30" : "border-red-200 bg-red-50/70 dark:border-red-900 dark:bg-red-950/30"
-            }`}
-            role="status"
-          >
-            <p className={`font-semibold ${isRight ? "text-emerald-800 dark:text-emerald-200" : "text-red-800 dark:text-red-200"}`}>
+          <div className="rounded-xl bg-zinc-50 p-4 text-sm dark:bg-white/[0.04]" role="status">
+            <p className={`flex items-center gap-1.5 font-semibold ${browse ? "" : isRight ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
               {browse ? "Answer" : isRight ? (overridden ? "Counted as correct" : "Correct") : response && (response.choice != null || response.multi?.length || response.text?.trim()) ? "Not quite" : "Not answered"}
             </p>
             {browse || !isRight || item.kind === "numeric" || item.kind === "text" ? (
@@ -217,12 +212,12 @@ export function QuestionCard({
               <RichText text={item.explanation} />
             </div>
             {!isRight && onOverride && (item.kind === "numeric" || item.kind === "text") && response?.text?.trim() && (
-              <button type="button" onClick={onOverride} className="mt-3 text-xs font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">
+              <button type="button" onClick={onOverride} className="btn-link mt-3 text-xs">
                 My answer means the same thing — count it as correct
               </button>
             )}
             {item.credit && <p className="mt-2 text-xs text-zinc-500">{item.credit}</p>}
-            <div className="mt-3 border-t border-zinc-200/70 pt-2 dark:border-zinc-800">
+            <div className="mt-3 border-t border-black/[0.06] pt-2 dark:border-white/[0.08]">
               {reporting ? (
                 <ReportForm qid={item.qid} onDone={() => setReporting(false)} />
               ) : (

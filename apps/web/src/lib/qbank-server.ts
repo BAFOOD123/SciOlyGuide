@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import {
   computeEventStats,
   computeOverview,
+  dueForReview,
   mistakeIds,
   type AnswerRow,
   type EventStats,
@@ -89,6 +90,11 @@ export async function getBookmarkIds(userId: string, event?: string): Promise<st
 
 export async function getMistakeIds(userId: string, event?: string): Promise<string[]> {
   return mistakeIds(await loadAnswers(userId, event)).filter((id) => !id.endsWith(":legacy"));
+}
+
+/** qids due for spaced review (missed first, then most overdue). */
+export async function getReviewIds(userId: string, event?: string): Promise<string[]> {
+  return dueForReview(await loadAnswers(userId, event)).filter((id) => !id.endsWith(":legacy"));
 }
 
 export async function getSettings(userId: string): Promise<{ dailyGoal: number; level: 1 | 2 | 3 }> {

@@ -16,7 +16,7 @@ const ICONS: Record<string, string> = {
 export function MobileTabs() {
   const path = usePathname() ?? "";
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-zinc-800 dark:bg-zinc-950/95">
+    <nav aria-label="Main" className="material fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.1] pb-[env(safe-area-inset-bottom)] sm:hidden dark:border-white/[0.12]">
       <div className="grid grid-cols-5">
         {NAV.map((n) => {
           const on = isActive(path, n.match);
@@ -25,7 +25,7 @@ export function MobileTabs() {
               key={n.href}
               href={n.href}
               aria-current={on ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${on ? "text-brand-700 dark:text-brand-300" : "text-zinc-500"}`}
+              className={`flex flex-col items-center gap-0.5 pt-1.5 pb-1 text-[10px] font-medium ${on ? "text-brand-600 dark:text-brand-500" : "text-zinc-500 dark:text-zinc-400"}`}
             >
               <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                 <path d={ICONS[n.href]} />
