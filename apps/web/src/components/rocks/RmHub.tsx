@@ -227,13 +227,13 @@ export function RmHub({ stats }: { stats: RmStats }) {
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <Link href="/rocks-and-minerals/specimens" className="card block p-5 hover:border-brand-400">
+        <Link href="/rocks-and-minerals/specimens" className="card card-hover block p-5 hover:border-brand-400">
           <h2 className="font-semibold">Specimen gallery →</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             All 129 specimens with hardness, streak, luster, cleavage, formation and uses. Search and filter by type, and see what you&apos;ve mastered.
           </p>
         </Link>
-        <Link href="/rocks-and-minerals/reference" className="card block p-5 hover:border-brand-400">
+        <Link href="/rocks-and-minerals/reference" className="card card-hover block p-5 hover:border-brand-400">
           <h2 className="font-semibold">Reference tables →</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Mohs scale, igneous texture × composition grid, sedimentary and metamorphic classification, Bowen&apos;s series, grain sizes.

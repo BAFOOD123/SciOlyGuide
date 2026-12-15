@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
 import { CommandPalette, SearchButton } from "@/components/shell/CommandPalette";
@@ -7,6 +8,9 @@ import { SiteNav, UserMenu } from "@/components/shell/SiteNav";
 import { THEME_SCRIPT, ThemeSwitch } from "@/components/shell/theme";
 import { signOut } from "./(auth)/actions";
 import "./globals.css";
+
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "SciOlyGuide", template: "%s · SciOlyGuide" },
@@ -25,7 +29,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -36,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
             <Link href={user ? "/dashboard" : "/"} className="mr-1 flex shrink-0 items-center gap-2 font-bold tracking-tight sm:mr-3">
-              <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-brand-600 font-mono text-sm text-white">
+              <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-fuchsia-600 font-mono text-sm font-bold text-white shadow-sm shadow-brand-700/30">
                 S
               </span>
               <span>SciOlyGuide</span>
@@ -46,13 +50,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             {user && (
               <div className="hidden sm:block">
-                <SiteNav />
+                <SiteNav isAdmin={user.isAdmin} />
               </div>
             )}
             <div className="ml-auto flex items-center gap-2 text-sm">
               <SearchButton />
               {user ? (
-                <UserMenu name={user.displayName} signOut={signOut} />
+                <UserMenu name={user.displayName} isAdmin={user.isAdmin} signOut={signOut} />
               ) : (
                 <>
                   <div className="hidden md:block">

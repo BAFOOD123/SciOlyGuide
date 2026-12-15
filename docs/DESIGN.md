@@ -214,6 +214,19 @@ design calculators and trial logs; they were removed after feedback that they we
 - Assign drills or mock tests and see topic mastery for each student.
 - Shared team notes per event that carry over to next season's partner.
 
+**What shipped (Dec 2026).** Teams have Overview / Stats / Roster tabs. Stats is computed by
+`lib/member-stats.ts` with grouped SQL (per user × event, × topic, × day) over question-bank answers,
+Codebusters attempts and Rocks and Minerals answers, plus official-test sittings, so a whole team
+costs six queries. Captains, coaches and site admins see every member; members see team totals and
+their own row only (enforced on the server: other members' stats are never sent). Event coverage
+flags unstaffed events and same-block clashes; CSV export escapes formula-looking text. Research
+note: coaches mostly track members in spreadsheets by event assignment, so the table mirrors that
+and exports to it; dashboards follow the "lead with the next action, not every number" pattern.
+
+Site admins (`users.role = 'admin'`, or `ADMIN_USERNAMES`) get `/admin`: totals, 30-day activity,
+users (role changes, password resets — accounts have no email — and deletion that hands captaincy
+to the next coach or member), teams, and the question-report queue. Non-admins get a 404.
+
 ## 7. Season model
 Events rotate and rules change every year. **Season is part of every key.**
 - `content/seasons/<year>/events.yaml` is the source of truth for each season.

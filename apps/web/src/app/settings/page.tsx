@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/qbank-server";
 import { SettingsForm } from "@/components/settings/SettingsForm";
+import { PasswordForm } from "@/components/settings/PasswordForm";
 import { ThemeSwitch } from "@/components/shell/theme";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -36,6 +37,16 @@ export default async function SettingsPage() {
           Profile and study
         </h2>
         <SettingsForm displayName={user.displayName} dailyGoal={settings.dailyGoal} level={settings.level} />
+      </section>
+
+      <section className="card space-y-4 p-5" aria-labelledby="security">
+        <div>
+          <h2 id="security" className="text-lg font-semibold">
+            Password
+          </h2>
+          <p className="text-sm text-zinc-500">There&apos;s no email on your account, so if you forget it, ask your coach or a site admin to reset it.</p>
+        </div>
+        <PasswordForm />
       </section>
 
       <section className="card space-y-3 p-5" aria-labelledby="data">

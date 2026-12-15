@@ -86,21 +86,21 @@ export function EventHub({
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Link href={`${base}/practice`} className="card group flex flex-col gap-1.5 p-5 transition hover:border-brand-400 hover:shadow">
+            <Link href={`${base}/practice`} className="card card-hover group flex flex-col gap-1.5 p-5 hover:border-brand-400">
               <span className="text-2xl" aria-hidden>
                 🎯
               </span>
               <span className="font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-300">Practice by topic</span>
               <span className="text-sm text-zinc-600 dark:text-zinc-400">Pick topics and level. Answer and explanation after every question.</span>
             </Link>
-            <Link href={`${base}/practice?mode=test`} className="card group flex flex-col gap-1.5 p-5 transition hover:border-brand-400 hover:shadow">
+            <Link href={`${base}/practice?mode=test`} className="card card-hover group flex flex-col gap-1.5 p-5 hover:border-brand-400">
               <span className="text-2xl" aria-hidden>
                 ⏱️
               </span>
               <span className="font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-300">Timed test</span>
               <span className="text-sm text-zinc-600 dark:text-zinc-400">Tournament conditions with a clock, flags and a graded review. Shareable code.</span>
             </Link>
-            <Link href={`${base}/practice?mode=unlimited`} className="card group flex flex-col gap-1.5 p-5 transition hover:border-brand-400 hover:shadow">
+            <Link href={`${base}/practice?mode=unlimited`} className="card card-hover group flex flex-col gap-1.5 p-5 hover:border-brand-400">
               <span className="text-2xl" aria-hidden>
                 ♾️
               </span>
@@ -118,7 +118,7 @@ export function EventHub({
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {tools.map((t) => (
-              <Link key={t.id} href={t.href} className="card group flex items-center gap-4 p-4 transition hover:border-brand-400 hover:shadow">
+              <Link key={t.id} href={t.href} className="card card-hover group flex items-center gap-4 p-4 hover:border-brand-400">
                 {t.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={t.image} alt="" className="size-16 shrink-0 rounded-lg border border-zinc-200 bg-white object-contain dark:border-zinc-800" />

@@ -454,7 +454,7 @@ function NotFound() {
 /* ------------------------------- Home and events ------------------------------ */
 
 function HomeDemo() {
-  return <HomeView {...demoDashboard("Demo student", store.get().events)} />;
+  return <HomeView {...demoDashboard("Demo student", store.get().events)} teamsEnabled={false} />;
 }
 
 function EventsDemo() {

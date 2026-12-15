@@ -1,5 +1,8 @@
 local.db*
+*.db
+*.db-*
 .next/
 next-env.d.ts
 *.tsbuildinfo
 demo/dist/
+.vercel/

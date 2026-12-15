@@ -27,7 +27,7 @@ export function TestRow({ test, eventName, graded, best }: { test: OfficialTest;
   const files = fileSummary(test);
   return (
     <li>
-      <Link href={`/tests/${test.id}`} className="card group flex flex-wrap items-center gap-x-4 gap-y-1.5 p-3.5 transition hover:border-brand-400 hover:shadow sm:flex-nowrap">
+      <Link href={`/tests/${test.id}`} className="card card-hover group flex flex-wrap items-center gap-x-4 gap-y-1.5 p-3.5 hover:border-brand-400 sm:flex-nowrap">
         <span className="w-16 shrink-0 text-sm tabular-nums text-zinc-500" title={`Season ${test.season}`}>
           {seasonLabel(test.season)}
         </span>

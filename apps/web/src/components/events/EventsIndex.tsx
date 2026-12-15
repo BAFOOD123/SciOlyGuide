@@ -80,7 +80,7 @@ export function EventsIndex({ mine, counts }: { mine: string[]; counts: Record<s
               {es.map((e) => {
                 const c = counts[e.slug];
                 return (
-                  <Link key={e.slug} href={e.href} className="card group flex flex-col gap-2 p-4 transition hover:border-brand-400 hover:shadow">
+                  <Link key={e.slug} href={e.href} className="card card-hover group flex flex-col gap-2 p-4 hover:border-brand-400">
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-semibold leading-tight group-hover:text-brand-700 dark:group-hover:text-brand-300">{e.name}</span>
                       {mine.includes(e.slug) && <span className="chip shrink-0 bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">Mine</span>}

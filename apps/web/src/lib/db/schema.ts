@@ -8,6 +8,8 @@ export const users = sqliteTable(
     username: text("username").notNull(),
     displayName: text("display_name").notNull(),
     passwordHash: text("password_hash").notNull(),
+    /** "admin" unlocks /admin (site stats, every user and team). */
+    role: text("role", { enum: ["user", "admin"] }).notNull().default("user"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [uniqueIndex("users_username_idx").on(t.username)],

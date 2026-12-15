@@ -1,10 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { encodeShare, LEVEL_NAMES, type Catalog, type Level } from "@sciolyguide/qbank";
 import { createAssignment, deleteAssignment, leaveTeam, newJoinCode, setMemberRole } from "@/app/teams/actions";
 import type { TeamDetail } from "@/lib/teams-types";
+import { Avatar } from "@/components/stats/bits";
+import { TeamStats, type EventMeta } from "./TeamStats";
+
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "stats", label: "Stats" },
+  { id: "roster", label: "Roster" },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
 
 const ROLE: Record<string, string> = { owner: "Captain", coach: "Coach", member: "Member" };
 
@@ -19,16 +28,32 @@ export function TeamView({
   meId,
   catalogs,
   eventNames,
+  events,
   practiceBase = "/practice",
 }: {
   team: TeamDetail;
   meId: string;
   catalogs: Catalog[];
   eventNames: Record<string, string>;
+  events: EventMeta[];
   practiceBase?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
+  const [tab, setTab] = useState<Tab>("overview");
+  useEffect(() => {
+    const fromHash = () => {
+      const h = window.location.hash.slice(1);
+      if (TABS.some((t) => t.id === h)) setTab(h as Tab);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+  const pick = (t: Tab) => {
+    setTab(t);
+    history.replaceState(null, "", t === "overview" ? window.location.pathname : `#${t}`);
+  };
   const staff = team.myRole === "owner" || team.myRole === "coach";
   const board = [...team.members].sort((a, b) => b.weekCorrect - a.weekCorrect || b.week - a.week);
 
@@ -44,7 +69,8 @@ export function TeamView({
           </nav>
           <h1 className="text-3xl font-bold tracking-tight">{team.name}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {team.members.length} member{team.members.length === 1 ? "" : "s"} · you&apos;re {ROLE[team.myRole]?.toLowerCase()}
+            {team.members.length} member{team.members.length === 1 ? "" : "s"} ·{" "}
+            {team.myRole ? <>you&apos;re {ROLE[team.myRole]?.toLowerCase()}</> : <span className="chip bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">viewing as site admin</span>}
           </p>
         </div>
         <div className="card flex items-center gap-3 px-4 py-3">
@@ -67,7 +93,40 @@ export function TeamView({
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div role="tablist" aria-label="Team sections" className="flex gap-1 border-b border-zinc-200 dark:border-zinc-800">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            onClick={() => pick(t.id)}
+            className={`relative -mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+              tab === t.id ? "border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-300" : "border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            }`}
+          >
+            {t.label}
+            {t.id === "roster" && <span className="ml-1.5 rounded-full bg-zinc-100 px-1.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{team.members.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      {tab === "stats" && (
+        <div role="tabpanel" id="panel-stats" aria-labelledby="tab-stats" className="animate-fade-in">
+          <TeamStats team={team} meId={meId} events={events} />
+        </div>
+      )}
+
+      {tab === "roster" && (
+        <div role="tabpanel" id="panel-roster" aria-labelledby="tab-roster" className="animate-fade-in">
+          <Roster team={team} meId={meId} eventNames={eventNames} pending={pending} start={start} />
+        </div>
+      )}
+
+      {tab === "overview" && (
+      <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" className="animate-fade-in grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-8">
           <section className="space-y-3" aria-labelledby="assign-h">
             <h2 id="assign-h" className="text-xl font-semibold">
@@ -148,6 +207,64 @@ export function TeamView({
             )}
           </section>
 
+        </div>
+
+        <aside className="space-y-4">
+          <section className="card p-4" aria-labelledby="board-h">
+            <h2 id="board-h" className="mb-1 font-semibold">
+              This week
+            </h2>
+            <p className="mb-3 text-xs text-zinc-500">Correct answers in the last 7 days</p>
+            <ol className="space-y-1.5">
+              {board.map((m, i) => (
+                <li key={m.userId} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${m.userId === meId ? "bg-brand-50 dark:bg-brand-950/40" : ""}`}>
+                  <span className="w-5 text-center font-bold tabular-nums text-zinc-500">{i < 3 && m.weekCorrect ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate">{m.displayName}</span>
+                  <span className="tabular-nums font-semibold">{m.weekCorrect}</span>
+                  <span className="w-10 text-right text-xs tabular-nums text-zinc-500">{m.week ? `${Math.round((m.weekCorrect / m.week) * 100)}%` : ""}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className="card space-y-2 p-4 text-sm text-zinc-600 dark:text-zinc-400">
+            <p>
+              Share the join code with teammates. They enter it on the <Link href="/teams" className="font-medium text-brand-700 underline dark:text-brand-300">Teams</Link> page.
+            </p>
+            <p>Members see their own results; the captain and coaches see everyone&apos;s.</p>
+            {team.myRole && (
+              <button
+                type="button"
+                className="text-xs text-red-600 hover:underline"
+                onClick={() => {
+                  if (confirm(team.myRole === "owner" ? "Leave the team? The captain role passes to a coach or the longest-standing member." : "Leave this team?"))
+                    start(() => leaveTeam(team.id));
+                }}
+              >
+                Leave team
+              </button>
+            )}
+          </section>
+        </aside>
+      </div>
+      )}
+    </div>
+  );
+}
+
+function Roster({
+  team,
+  meId,
+  eventNames,
+  pending,
+  start,
+}: {
+  team: TeamDetail;
+  meId: string;
+  eventNames: Record<string, string>;
+  pending: boolean;
+  start: (fn: () => Promise<void>) => void;
+}) {
+  return (
           <section className="space-y-3" aria-labelledby="roster-h">
             <h2 id="roster-h" className="text-xl font-semibold">
               Roster
@@ -155,9 +272,7 @@ export function TeamView({
             <ul className="card divide-y divide-zinc-100 dark:divide-zinc-800">
               {team.members.map((m) => (
                 <li key={m.userId} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 font-semibold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200" aria-hidden>
-                    {m.displayName.slice(0, 1).toUpperCase()}
-                  </span>
+                  <Avatar name={m.displayName} className="size-9" />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
                       {m.displayName}
@@ -194,44 +309,6 @@ export function TeamView({
               ))}
             </ul>
           </section>
-        </div>
-
-        <aside className="space-y-4">
-          <section className="card p-4" aria-labelledby="board-h">
-            <h2 id="board-h" className="mb-1 font-semibold">
-              This week
-            </h2>
-            <p className="mb-3 text-xs text-zinc-500">Correct answers in the last 7 days</p>
-            <ol className="space-y-1.5">
-              {board.map((m, i) => (
-                <li key={m.userId} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${m.userId === meId ? "bg-brand-50 dark:bg-brand-950/40" : ""}`}>
-                  <span className="w-5 text-center font-bold tabular-nums text-zinc-500">{i < 3 && m.weekCorrect ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate">{m.displayName}</span>
-                  <span className="tabular-nums font-semibold">{m.weekCorrect}</span>
-                  <span className="w-10 text-right text-xs tabular-nums text-zinc-500">{m.week ? `${Math.round((m.weekCorrect / m.week) * 100)}%` : ""}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-          <section className="card space-y-2 p-4 text-sm text-zinc-600 dark:text-zinc-400">
-            <p>
-              Share the join code with teammates. They enter it on the <Link href="/teams" className="font-medium text-brand-700 underline dark:text-brand-300">Teams</Link> page.
-            </p>
-            <p>Members see their own results; the captain and coaches see everyone&apos;s.</p>
-            <button
-              type="button"
-              className="text-xs text-red-600 hover:underline"
-              onClick={() => {
-                if (confirm(team.myRole === "owner" ? "Leave the team? The captain role passes to a coach or the longest-standing member." : "Leave this team?"))
-                  start(() => leaveTeam(team.id));
-              }}
-            >
-              Leave team
-            </button>
-          </section>
-        </aside>
-      </div>
-    </div>
   );
 }
 

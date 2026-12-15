@@ -49,6 +49,8 @@ export interface HomeViewProps {
   focus: FocusTopic[];
   recent: RecentRun[];
   team: TeamSnippet | null;
+  /** False in the static demo, which has no teams. */
+  teamsEnabled?: boolean;
 }
 
 function greeting(): string {
@@ -89,7 +91,7 @@ function ago(ms: number): string {
   return `${Math.floor(s / 86400)}d ago`;
 }
 
-export function HomeView({ displayName, chosen: initial, progress, overview, goal: initialGoal, mistakes, bookmarks, focus, recent, team }: HomeViewProps) {
+export function HomeView({ displayName, chosen: initial, progress, overview, goal: initialGoal, mistakes, bookmarks, focus, recent, team, teamsEnabled = true }: HomeViewProps) {
   const [chosen, setChosen] = useState(initial);
   const [optimistic, applyOptimistic] = useOptimistic(chosen, (cur: string[], slug: string) =>
     cur.includes(slug) ? cur.filter((s) => s !== slug) : [...cur, slug],
@@ -142,6 +144,23 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
           </Link>
         </div>
       </header>
+
+      <GettingStarted
+        steps={[
+          {
+            done: mine.length > 0,
+            label: "Choose your events",
+            hint: "Your home page tracks each one.",
+            cta: "Choose events",
+            action: () => {
+              setPickerOpen(true);
+              setTimeout(() => document.getElementById("all-events")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+            },
+          },
+          { done: overview.answered >= 10, label: "Answer your first 10 questions", hint: `${Math.min(10, overview.answered)}/10 so far`, href: "/practice", cta: "Start practicing" },
+          ...(teamsEnabled ? [{ done: !!team, label: "Join or start your team", hint: "Assignments, a leaderboard and stats for your coach.", href: "/teams", cta: "Teams" }] : []),
+        ]}
+      />
 
       {/* Today */}
       <section aria-label="Today" className="grid grid-cols-3 gap-3 lg:grid-cols-4">
@@ -229,7 +248,7 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
                   const p = progress[e.slug];
                   const acc = p?.accuracy;
                   return (
-                    <article key={e.slug} className="card flex flex-col gap-2 p-4">
+                    <article key={e.slug} className="card card-hover flex flex-col gap-2 p-4">
                       <div className="flex items-start justify-between gap-2">
                         <Link href={e.href} className="font-semibold leading-tight hover:text-brand-700 dark:hover:text-brand-300">
                           {e.name}
@@ -314,8 +333,14 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
                               </p>
                               <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">{e.description}</p>
                             </div>
-                            <button type="button" onClick={() => toggle(e.slug)} aria-pressed={on} className={`btn w-28 shrink-0 ${on ? "btn-secondary" : "btn-primary"}`}>
-                              {on ? "✓ Added" : "Add"}
+                            <button
+                              type="button"
+                              onClick={() => toggle(e.slug)}
+                              aria-pressed={on}
+                              aria-label={`${on ? "Remove" : "Add"} ${e.name}`}
+                              className={`btn w-28 shrink-0 ${on ? "border border-brand-300 bg-brand-50 text-brand-800 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950/50 dark:text-brand-200" : "btn-secondary"}`}
+                            >
+                              {on ? "✓ Added" : "+ Add"}
                             </button>
                           </li>
                         );
@@ -392,11 +417,11 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
           </section>
 
           <section className="grid grid-cols-2 gap-3">
-            <Link href="/review" className="card p-4 transition hover:border-brand-400">
+            <Link href="/review" className="card card-hover p-4 hover:border-brand-400">
               <p className="text-2xl font-bold tabular-nums">{mistakes}</p>
               <p className="text-xs text-zinc-500">mistakes to re-learn</p>
             </Link>
-            <Link href="/bookmarks" className="card p-4 transition hover:border-brand-400">
+            <Link href="/bookmarks" className="card card-hover p-4 hover:border-brand-400">
               <p className="text-2xl font-bold tabular-nums">{bookmarks}</p>
               <p className="text-xs text-zinc-500">bookmarked</p>
             </Link>
@@ -425,5 +450,65 @@ export function HomeView({ displayName, chosen: initial, progress, overview, goa
         </aside>
       </div>
     </div>
+  );
+}
+
+function GettingStarted({
+  steps,
+}: {
+  steps: { done: boolean; label: string; hint: string; cta: string; href?: string; action?: () => void }[];
+}) {
+  const doneCount = steps.filter((s) => s.done).length;
+  if (doneCount === steps.length) return null;
+  const next = steps.findIndex((s) => !s.done);
+  return (
+    <section aria-labelledby="getting-started" className="card relative overflow-hidden p-5">
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-brand-400/15 blur-3xl" />
+      <div className="relative flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="getting-started" className="font-semibold">
+            Get set up
+          </h2>
+          <p className="text-sm text-zinc-500">
+            {doneCount} of {steps.length} done · takes about five minutes
+          </p>
+        </div>
+        <div className="h-1.5 w-40 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
+          <div className="h-full rounded-full bg-brand-600 transition-[width] duration-500" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+        </div>
+      </div>
+      <ol className={`relative mt-4 grid gap-3 ${steps.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        {steps.map((s, i) => (
+          <li
+            key={s.label}
+            className={`flex items-start gap-3 rounded-xl border p-3 ${i === next ? "border-brand-300 bg-brand-50/60 dark:border-brand-800 dark:bg-brand-950/30" : "border-zinc-200 dark:border-zinc-800"}`}
+          >
+            <span
+              aria-hidden
+              className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${s.done ? "bg-emerald-500 text-white" : i === next ? "bg-brand-600 text-white" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"}`}
+            >
+              {s.done ? "✓" : i + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className={`text-sm font-medium ${s.done ? "text-zinc-500 line-through decoration-zinc-400" : ""}`}>
+                {s.label}
+                <span className="sr-only">{s.done ? " (done)" : ""}</span>
+              </p>
+              <p className="text-xs text-zinc-500">{s.hint}</p>
+              {!s.done &&
+                (s.href ? (
+                  <Link href={s.href} className={`btn mt-2 px-3 py-1 text-xs ${i === next ? "btn-primary" : "btn-secondary"}`}>
+                    {s.cta}
+                  </Link>
+                ) : (
+                  <button type="button" onClick={s.action} className={`btn mt-2 px-3 py-1 text-xs ${i === next ? "btn-primary" : "btn-secondary"}`}>
+                    {s.cta}
+                  </button>
+                ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

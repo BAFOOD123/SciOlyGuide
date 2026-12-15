@@ -5,7 +5,7 @@ A **free** Science Olympiad study app for **Division C** students (2026–27 sea
 around how that event is actually scored. Codebusters and Rocks and Minerals add deep, event-specific
 workspaces on top of that.
 
-By the numbers: **23 events**, **2,300+ authored and checked questions**, **200+ worked-problem
+By the numbers: **23 events**, **2,000+ authored and checked questions**, **200+ worked-problem
 generators**, **11 Codebusters cipher types**, and **129 Rocks and Minerals specimens** with real
 photos.
 
@@ -15,7 +15,40 @@ Students pick the events they compete in from all 23 Division C events, grouped 
 categories with Science Olympiad's own short descriptions. If two chosen events share a 2027 national
 conflict block, the home page warns that one student can't compete in both. The dashboard tracks a
 daily goal, an activity heatmap, a streak, a "focus" list of your weakest topics, recent sessions and
-any team assignments. Coaches can create a team and assign practice sets.
+any team assignments. Until a new student is set up, a short checklist walks them through choosing
+events, answering their first questions and joining a team.
+
+## Teams
+
+Anyone can start a team and share its six-character join code. The team page has three tabs:
+
+- **Overview** — test assignments (everyone gets the same seeded questions) with due dates and
+  results, and a weekly leaderboard.
+- **Stats** — for captains and coaches, every member's numbers: questions and accuracy this week and
+  all time, streak, real-invitational scores, a 14-day activity sparkline and, per member, accuracy by
+  event and their weakest topics. **Event coverage** shows who has each of the 23 events, the team's
+  combined accuracy in it, events nobody has yet and conflict-block clashes. **Export CSV** downloads
+  it all (text cells are guarded against spreadsheet formula injection). Members see team totals and
+  their own stats only.
+- **Roster** — roles (captain, coach, member); the captain can promote coaches and remove members.
+
+## Admin
+
+Admins get an **Admin** link in the nav and a `/admin` dashboard (everyone else gets a 404): site
+totals, 30-day activity, sign-ups, every account (search, filter, sort, per-user detail, CSV export,
+make/remove admin, reset password, delete), every team (with a link to its stats tab, which admins can
+open without joining) and the queue of "report a problem" question reports.
+
+Ways to make an admin:
+
+```bash
+# Create an admin account (random password, printed once) or promote an existing user:
+npm run admin -w @sciolyguide/web -- <username> [--name "Display Name"] [--password <pw>] [--reset]
+```
+
+or set `ADMIN_USERNAMES=alice,bob` in the environment (those usernames are always admins). There is no
+email on accounts, so admins reset forgotten passwords; everyone can change their own under
+**Settings → Password**.
 
 ## The question bank (every event)
 
@@ -132,11 +165,23 @@ progress is kept in the browser. It's useful for showing the app without hosting
 
 ## Deploy (free)
 
-1. Create a free [Turso](https://turso.tech) database and an auth token.
-2. On [Vercel](https://vercel.com), import the repo with **Root Directory = `apps/web`**.
-3. Set `DATABASE_URL=libsql://…` and `DATABASE_AUTH_TOKEN=…`.
-4. Apply migrations once (and after schema changes):
-   `DATABASE_URL=… DATABASE_AUTH_TOKEN=… npm run db:migrate -w @sciolyguide/web`
+The app is a standard Next.js server app with a libSQL database, so it runs on Vercel's free tier
+with a free [Turso](https://turso.tech) database.
+
+1. Create a Turso database and an auth token (`turso db create sciolyguide`,
+   `turso db tokens create sciolyguide`).
+2. Apply migrations and create your admin account against it:
+   ```bash
+   export DATABASE_URL=libsql://<db>-<org>.turso.io DATABASE_AUTH_TOKEN=<token>
+   npm run db:migrate -w @sciolyguide/web
+   npm run admin -w @sciolyguide/web -- <your-username> --name "<Your Name>"
+   ```
+3. On [Vercel](https://vercel.com), import the repo with **Root Directory = `apps/web`** (framework
+   Next.js; the install runs at the repo root so the workspace packages resolve).
+4. Set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` in the project's environment variables (optionally
+   `ADMIN_USERNAMES`), then deploy. Re-run `db:migrate` whenever a new migration lands.
+
+Session cookies are `Secure` in production, so serve it over HTTPS (Vercel does).
 
 Official rules are at [soinc.org](https://www.soinc.org). This project is not affiliated with
 Science Olympiad, Inc. or Scioly.org.

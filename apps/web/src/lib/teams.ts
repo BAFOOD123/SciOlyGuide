@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
 import { decodeShare } from "@sciolyguide/qbank";
 import { db, schema } from "./db";
 import type { TeamSnippet } from "@/components/home/HomeView";
+import { memberStatsRecord } from "./member-stats";
 
 import type { AssignmentRow, Role, TeamDetail, TeamSummary } from "./teams-types";
 export type { AssignmentRow, Role, TeamDetail, TeamSummary };
@@ -22,14 +23,23 @@ export async function getMyTeams(userId: string): Promise<TeamSummary[]> {
   return rows.map((r) => ({ ...r, role: r.role as Role, members: counts.filter((c) => c.teamId === r.id).length }));
 }
 
-/** The team, if the user belongs to it. */
-export async function getTeam(teamId: string, userId: string): Promise<TeamDetail | null> {
+/**
+ * The team, if the user belongs to it (or is a site admin). `withStats` adds the
+ * per-member statistics: everyone's for captains, coaches and admins, otherwise only your own.
+ */
+export async function getTeam(
+  teamId: string,
+  userId: string,
+  opts: { isAdmin?: boolean; withStats?: boolean } = {},
+): Promise<TeamDetail | null> {
   const [me] = await db
     .select({ role: schema.teamMembers.role })
     .from(schema.teamMembers)
     .where(and(eq(schema.teamMembers.teamId, teamId), eq(schema.teamMembers.userId, userId)))
     .limit(1);
-  if (!me) return null;
+  if (!me && !opts.isAdmin) return null;
+  const myRole = (me?.role as Role | undefined) ?? null;
+  const canSeeAll = myRole === "owner" || myRole === "coach" || !!opts.isAdmin;
   const [team] = await db.select().from(schema.teams).where(eq(schema.teams.id, teamId)).limit(1);
   if (!team) return null;
 
@@ -56,11 +66,16 @@ export async function getTeam(teamId: string, userId: string): Promise<TeamDetai
         .where(inArray(schema.qbRuns.assignmentId, assignments.map((a) => a.id)))
     : [];
 
+  const stats = opts.withStats ? await memberStatsRecord(canSeeAll ? ids : ids.filter((id) => id === userId)) : {};
+
   return {
     id: team.id,
     name: team.name,
     code: team.code,
-    myRole: me.role as Role,
+    createdAt: team.createdAt.getTime(),
+    myRole,
+    canSeeAll,
+    stats,
     members: members.map((m) => {
       const mine = recent.filter((r) => r.userId === m.userId);
       return {

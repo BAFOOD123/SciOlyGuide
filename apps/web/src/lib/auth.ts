@@ -1,8 +1,8 @@
 import "server-only";
-import { createHash, randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { db, schema } from "./db";
@@ -60,19 +60,34 @@ export async function destroySession(): Promise<void> {
   jar.delete(SESSION_COOKIE);
 }
 
-export type SessionUser = Pick<schema.User, "id" | "username" | "displayName">;
+export type SessionUser = Pick<schema.User, "id" | "username" | "displayName"> & { isAdmin: boolean };
+
+/**
+ * Usernames that are always admins (comma-separated ADMIN_USERNAMES), so a fresh
+ * deployment can bootstrap its first admin without touching the database.
+ */
+export function envAdmins(): Set<string> {
+  return new Set(
+    (process.env.ADMIN_USERNAMES ?? "")
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
 
 /** The signed-in user for this request, or null. Cached per request. */
 export const getUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const rows = await db
-    .select({ id: schema.users.id, username: schema.users.username, displayName: schema.users.displayName })
+    .select({ id: schema.users.id, username: schema.users.username, displayName: schema.users.displayName, role: schema.users.role })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
     .where(and(eq(schema.sessions.id, sha256(token)), gt(schema.sessions.expiresAt, new Date())))
     .limit(1);
-  return rows[0] ?? null;
+  const row = rows[0];
+  if (!row) return null;
+  return { id: row.id, username: row.username, displayName: row.displayName, isAdmin: row.role === "admin" || envAdmins().has(row.username) };
 });
 
 /** Use in pages/actions that need a signed-in student. */
@@ -82,7 +97,22 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
+/** Admin-only pages: everyone else gets a plain 404, so the page's existence isn't advertised. */
+export async function requireAdmin(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!user.isAdmin) notFound();
+  return user;
+}
+
 export const newId = () => randomUUID();
+
+/** A readable random password (no look-alike characters), for admin resets and bootstrap. */
+export function randomPassword(length = 14): string {
+  const alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < length; i++) out += alphabet[randomInt(alphabet.length)];
+  return out;
+}
 
 /* -------------------------------- Rate limiting ------------------------------- */
 

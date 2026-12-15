@@ -23,7 +23,7 @@ export function TeamsHome({ teams }: { teams: TeamSummary[] }) {
           <h2 className="text-xl font-semibold">Your teams</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {teams.map((t) => (
-              <Link key={t.id} href={`/teams/${t.id}`} className="card flex items-center justify-between gap-3 p-4 transition hover:border-brand-400">
+              <Link key={t.id} href={`/teams/${t.id}`} className="card card-hover flex items-center justify-between gap-3 p-4 hover:border-brand-400">
                 <span>
                   <span className="block font-semibold">{t.name}</span>
                   <span className="text-sm text-zinc-500">

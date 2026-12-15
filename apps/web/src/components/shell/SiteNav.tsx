@@ -17,11 +17,12 @@ export function isActive(path: string, match: readonly string[]): boolean {
   return match.some((m) => path === m || path.startsWith(`${m}/`));
 }
 
-export function SiteNav() {
+export function SiteNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const path = usePathname() ?? "";
+  const items = isAdmin ? [...NAV, { href: "/admin", label: "Admin", match: ["/admin"] }] : NAV;
   return (
     <nav className="flex min-w-0 items-center gap-0.5 text-sm" aria-label="Main">
-      {NAV.map((n) => {
+      {items.map((n) => {
         const on = isActive(path, n.match);
         return (
           <Link
@@ -39,7 +40,7 @@ export function SiteNav() {
 }
 
 /** Avatar button with account links, theme and sign out. */
-export function UserMenu({ name, signOut }: { name: string; signOut: () => Promise<void> }) {
+export function UserMenu({ name, isAdmin = false, signOut }: { name: string; isAdmin?: boolean; signOut: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -76,6 +77,7 @@ export function UserMenu({ name, signOut }: { name: string; signOut: () => Promi
           </div>
           <div className="border-t border-zinc-200 pt-1 dark:border-zinc-800">
             {[
+              ...(isAdmin ? [["/admin", "Admin dashboard"]] : []),
               ["/bookmarks", "Bookmarks"],
               ["/review", "Mistakes to re-learn"],
               ["/teams", "Teams"],
