@@ -6,12 +6,22 @@
 export type FileKind = "test" | "key" | "sheet" | "images" | "other";
 export type TestSource = "set" | "wiki" | "tx";
 
+/** How the app's own reader shows a file ("auto": no extension, sniffed on load). */
+export type ViewKind = "pdf" | "docx" | "image" | "auto";
+
 export interface OfficialFile {
   kind: FileKind;
   name: string;
+  /** The file at its publisher (credit and last-resort fallback). */
   url: string;
-  /** Embeddable viewer URL (Drive preview or the PDF itself). */
+  /** Embeddable viewer URL (Drive preview or the PDF itself); used by the no-server demo. */
   embed?: string;
+  /** Set when the app can show the file itself. */
+  view?: ViewKind;
+  /** Same-origin path that serves the file through the app (/api/files/...). */
+  src?: string;
+  /** Direct download that allows cross-origin reads (Google Drive), tried before `src`. */
+  direct?: string;
 }
 
 export interface OfficialTest {
@@ -79,6 +89,8 @@ export const SOURCE_LABEL: Record<TestSource, string> = {
 export const KIND_LABEL: Record<FileKind, string> = { test: "Test", key: "Key", sheet: "Answer sheet", images: "Images", other: "Other" };
 
 export const hasKey = (t: OfficialTest) => t.files.some((f) => f.kind === "key");
+/** The test itself opens in the app's reader (not only at its source). */
+export const readableHere = (t: OfficialTest) => t.files.some((f) => f.kind === "test" && !!f.view);
 export const mainFile = (t: OfficialTest) => t.files.find((f) => f.kind === "test");
 export const keyFile = (t: OfficialTest) => t.files.find((f) => f.kind === "key");
 
@@ -96,6 +108,8 @@ export interface TestFilter {
   source?: TestSource;
   /** Only tests with a transcribed key (taken on the auto-graded answer sheet). */
   graded?: boolean;
+  /** Include listings that only open at their source (Test Exchange, sign-in needed). */
+  external?: boolean;
 }
 
 export function filterTests(tests: OfficialTest[], f: TestFilter, gradedIds: ReadonlySet<string> = new Set()): OfficialTest[] {
@@ -106,6 +120,7 @@ export function filterTests(tests: OfficialTest[], f: TestFilter, gradedIds: Rea
     if (f.source && t.source !== f.source) return false;
     if (f.key && !hasKey(t)) return false;
     if (f.graded && !gradedIds.has(t.id)) return false;
+    if (!f.external && f.source !== "tx" && !readableHere(t)) return false;
     if (f.match && !(t.relevance === "season" || t.relevance === "topics" || t.relevance === "recent")) return false;
     if (words.length) {
       const hay = `${t.tournament} ${t.author ?? ""} ${t.topics ?? ""} ${t.season}`.toLowerCase();
@@ -131,6 +146,7 @@ export function filterFromParams(sp: Record<string, string | string[] | undefine
       match: one("match") === "1",
       key: one("key") === "1",
       graded: one("graded") === "1",
+      external: one("external") === "1",
       source: source === "set" || source === "wiki" || source === "tx" ? source : undefined,
     },
     page: Math.max(1, Math.min(500, Number(one("page")) || 1)),
@@ -146,6 +162,7 @@ export function filterToQuery(f: TestFilter, page = 1): string {
   if (f.key) p.set("key", "1");
   if (f.graded) p.set("graded", "1");
   if (f.source) p.set("source", f.source);
+  if (f.external) p.set("external", "1");
   if (page > 1) p.set("page", String(page));
   const s = p.toString();
   return s ? `?${s}` : "";

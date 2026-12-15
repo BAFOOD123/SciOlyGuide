@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { filterToQuery, SOURCE_LABEL, type OfficialTest, type TestFilter } from "@/lib/official-tests-shared";
-import { TestRow } from "./TestRow";
+import { TEST_LIST, TestRow } from "./TestRow";
 
 export interface LibraryEvent {
   slug: string;
@@ -59,6 +59,7 @@ export function TestLibrary({
       match: d.get("match") === "1",
       key: d.get("key") === "1",
       graded: d.get("graded") === "1",
+      external: d.get("external") === "1",
       source: source === "set" || source === "wiki" || source === "tx" ? source : undefined,
     };
   };
@@ -128,6 +129,10 @@ export function TestLibrary({
               Auto-graded answer sheet
             </label>
           )}
+          <label className={check} title="Listed on the Scioly.org Test Exchange only: a Scioly.org sign-in is needed to download them, so they open there">
+            <input type="checkbox" name="external" value="1" defaultChecked={filter.external} onChange={submit} className="accent-brand-600" />
+            Include Test Exchange listings
+          </label>
           <select name="source" defaultValue={filter.source ?? ""} onChange={submit} className="input h-9 w-auto py-0 pr-8 text-sm" aria-label="Source">
             <option value="">All sources</option>
             <option value="set">{SOURCE_LABEL.set}s</option>
@@ -145,7 +150,7 @@ export function TestLibrary({
           {total.toLocaleString()} {total === 1 ? "test" : "tests"}
           {pages > 1 ? ` · page ${page} of ${pages}` : ""}
         </p>
-        {(filter.event || filter.q || filter.season || filter.match || filter.key || filter.graded || filter.source) && (
+        {(filter.event || filter.q || filter.season || filter.match || filter.key || filter.graded || filter.source || filter.external) && (
           <Link href="/tests" className="font-medium text-brand-700 hover:underline dark:text-brand-300" onClick={onFilter ? (e) => (e.preventDefault(), onFilter({})) : undefined}>
             Clear filters
           </Link>
@@ -153,7 +158,7 @@ export function TestLibrary({
       </div>
 
       {rows.length ? (
-        <ul className="space-y-2">
+        <ul className={TEST_LIST}>
           {rows.map((t) => (
             <TestRow key={t.id} test={t} eventName={filter.event ? undefined : names.get(t.event)} graded={gradedSet.has(t.id)} best={best[t.id]} />
           ))}
@@ -174,7 +179,7 @@ export function TestLibrary({
           </span>
           {page < pages && (
             <Link className="btn btn-secondary" href={`/tests${filterToQuery(filter, page + 1)}`}>
-              Next →
+              Next
             </Link>
           )}
         </nav>
@@ -189,8 +194,8 @@ export function TestLibrary({
         <a className="underline" href="https://scioly.org/tests" target="_blank" rel="noreferrer">
           scioly.org/tests
         </a>{" "}
-        (free account needed to download those). Tests belong to their writers and tournaments; files open from their publishers. Use them for practice, as the
-        tournaments ask. Last synced {syncedOn}.
+        (those need a free Scioly.org sign-in, so they&apos;re hidden unless you include them). Everything else opens right here in the app&apos;s reader. Tests belong to their
+        writers and tournaments, and are shown unchanged for practice, as the tournaments ask. Last synced {syncedOn}.
       </p>
     </div>
   );

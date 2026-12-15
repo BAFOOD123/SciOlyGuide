@@ -27,6 +27,7 @@ const js = await build({
     "@/app/rocks-and-minerals/actions": resolve(here, "rocks-actions.ts"),
     "@/app/practice/actions": resolve(here, "practice-actions.ts"),
     "@/app/tests/actions": resolve(here, "official-actions.ts"),
+    "@/components/official/FileViewer": resolve(here, "FileViewer.tsx"),
 
     "next/link": resolve(here, "Link.tsx"),
     "@": resolve(web, "src"),

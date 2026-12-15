@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { canOverride, choiceLetters, gradeSheet, itemPoints, type AnswerKey, type KeyItem, type SheetResult } from "@sciolyguide/qbank";
 import { deleteOfficialAttempt, saveOfficialAttempt } from "@/app/tests/actions";
-import { KIND_LABEL, SOURCE_LABEL, hasKey, seasonLabel, type OfficialAttempt, type OfficialFile, type OfficialTest } from "@/lib/official-tests-shared";
+import { FileViewer } from "@/components/official/FileViewer";
+import { SOURCE_LABEL, hasKey, readableHere, seasonLabel, type OfficialAttempt, type OfficialFile, type OfficialTest } from "@/lib/official-tests-shared";
 import { RelevanceChip } from "./TestRow";
 
 type Mode = "sheet" | "timer";
@@ -146,7 +147,9 @@ function Intro({
   onStart: (mode: Mode, minutes: number) => void;
 }) {
   const [minutes, setMinutes] = useState(answerKey?.minutes ?? 50);
-  const external = test.source === "tx" && !test.files.length;
+  const external = !readableHere(test);
+  const [showKey, setShowKey] = useState(false);
+  const readable = viewable(test, showKey);
   const points = answerKey?.items.reduce((s, i) => s + itemPoints(i), 0) ?? 0;
   const files = test.files;
 
@@ -164,13 +167,13 @@ function Intro({
       </nav>
 
       <header className="space-y-2">
-        <p className="text-sm font-medium text-brand-700 dark:text-brand-300">
+        <p className="eyebrow">
           {eventName} · {seasonLabel(test.season)} season
         </p>
-        <h1 className="text-3xl font-bold tracking-tight [text-wrap:balance]">{test.tournament}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight [text-wrap:balance]">{test.tournament}</h1>
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <RelevanceChip r={test.relevance} />
-          {answerKey && <span className="chip bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-200">Auto-graded</span>}
+          {answerKey && <span className="chip bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">Auto-graded</span>}
           <span className="chip bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{SOURCE_LABEL[test.source]}</span>
           {test.author && <span className="text-zinc-500">by {test.author}</span>}
           {test.rating ? (
@@ -196,8 +199,8 @@ function Intro({
           </p>
         ) : external ? (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            This test is on the Scioly.org Test Exchange: open it there (a free Scioly.org account is needed to download), then start the clock here. When time is up, score it
-            with the key and log your score.
+            This one is only listed on the Scioly.org Test Exchange, which needs a Scioly.org sign-in to download, so it can&apos;t be shown here. You can still time yourself
+            here and log your score.
           </p>
         ) : (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -228,51 +231,28 @@ function Intro({
           </button>
           {external && test.page && (
             <a className="btn btn-secondary h-10" href={test.page} target="_blank" rel="noreferrer">
-              Open on Test Exchange ↗
+              Test Exchange listing
             </a>
           )}
         </div>
       </section>
 
-      {files.length > 0 && (
-        <section aria-labelledby="files-h" className="space-y-2">
-          <h2 id="files-h" className="text-lg font-semibold">
-            Files
-          </h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {files.map((f) => (
-              <li key={f.url}>
-                <a href={f.url} target="_blank" rel="noreferrer" className="card flex items-center gap-3 p-3 text-sm transition hover:border-brand-400">
-                  <span className="chip shrink-0 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{KIND_LABEL[f.kind]}</span>
-                  <span className="min-w-0 truncate" title={f.name}>
-                    {f.name}
-                  </span>
-                  <span className="ml-auto shrink-0 text-zinc-400" aria-hidden>
-                    ↗
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+      {readable.length > 0 && (
+        <section aria-labelledby="files-h" className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="files-h" className="text-lg font-semibold">
+              Read it here
+            </h2>
+            {hasKey(test) && (
+              <button className="btn btn-ghost h-8 px-3 text-[13px]" onClick={() => setShowKey((v) => !v)} aria-pressed={showKey}>
+                {showKey ? "Hide the answer key" : "Show the answer key"}
+              </button>
+            )}
+          </div>
+          <FileViewer key={showKey ? "with-key" : "no-key"} files={readable} className="h-[min(80dvh,56rem)]" />
           <p className="text-xs text-zinc-500">
-            Files open from {test.source === "set" ? "the tournament's own shared folder" : "Scioly.org"}.
-            {test.page && test.source === "set" ? (
-              <>
-                {" "}
-                <a className="underline" href={test.page} target="_blank" rel="noreferrer">
-                  Open the folder ↗
-                </a>
-              </>
-            ) : null}
-            {test.exchange ? (
-              <>
-                {" "}
-                Also on the{" "}
-                <a className="underline" href={test.exchange} target="_blank" rel="noreferrer">
-                  Scioly.org Test Exchange ↗
-                </a>
-              </>
-            ) : null}
+            {files.length} {files.length === 1 ? "file" : "files"} from {test.source === "set" ? "the tournament's released set" : "the Scioly.org wiki archive"}
+            {test.author ? `, written by ${test.author}` : ""}. Shown here with the publisher&apos;s files left unchanged.
           </p>
         </section>
       )}
@@ -316,52 +296,7 @@ function Intro({
 /* ------------------------------------ running ------------------------------------ */
 
 function viewable(test: OfficialTest, showKey: boolean): OfficialFile[] {
-  return test.files.filter((f) => f.embed && f.kind !== "other" && (showKey || f.kind !== "key"));
-}
-
-function Viewer({ files, className = "", links = [] }: { files: OfficialFile[]; className?: string; links?: { label: string; url: string }[] }) {
-  const [i, setI] = useState(0);
-  const f = files[Math.min(i, files.length - 1)];
-  if (!f) {
-    // Nothing embeddable (a Test Exchange listing or a Word file): a compact card with the links.
-    return (
-      <div className="card space-y-3 p-5 text-sm">
-        <p className="font-medium">Open the test in another tab (or print it) — your clock{links.length ? "" : " and answer sheet"} stays here.</p>
-        <div className="flex flex-wrap gap-2">
-          {links.map((l) => (
-            <a key={l.url} className="btn btn-secondary" href={l.url} target="_blank" rel="noreferrer">
-              {l.label} ↗
-            </a>
-          ))}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className={`card flex flex-col overflow-hidden ${className}`}>
-      {files.length > 0 && (
-        <div className="flex gap-1 overflow-x-auto border-b border-zinc-200 p-1.5 dark:border-zinc-800" role="tablist" aria-label="Test files">
-          {files.map((x, k) => (
-            <button
-              key={x.url}
-              role="tab"
-              aria-selected={x === f}
-              onClick={() => setI(k)}
-              title={x.name}
-              className={`shrink-0 rounded-md px-2.5 py-1 text-xs ${x === f ? "bg-brand-600 text-white" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
-            >
-              {KIND_LABEL[x.kind]}
-              {files.filter((y) => y.kind === x.kind).length > 1 ? ` ${files.filter((y) => y.kind === x.kind).indexOf(x) + 1}` : ""}
-            </button>
-          ))}
-          <a href={f.url} target="_blank" rel="noreferrer" className="ml-auto shrink-0 rounded-md px-2.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
-            Open ↗
-          </a>
-        </div>
-      )}
-      <iframe key={f.url} src={f.embed} title={f.name} className="min-h-0 w-full flex-1 bg-white" allow="fullscreen" referrerPolicy="no-referrer" />
-    </div>
-  );
+  return test.files.filter((f) => (f.view || f.embed) && f.kind !== "other" && (showKey || f.kind !== "key"));
 }
 
 function Running({
@@ -383,11 +318,6 @@ function Running({
 }) {
   const [pane, setPane] = useState<"test" | "sheet">("test");
   const files = viewable(test, false);
-  const openLinks = test.files.length
-    ? test.files.filter((f) => f.kind !== "key").map((f) => ({ label: `${KIND_LABEL[f.kind]}: ${f.name}`, url: f.url }))
-    : test.page
-      ? [{ label: "Open on the Scioly.org Test Exchange", url: test.page }]
-      : [];
   const answered = answerKey ? answerKey.items.filter((i) => (sitting.responses[i.n] ?? "").trim()).length : 0;
   const low = remaining < 5 * 60_000;
   const veryLow = remaining < 60_000;
@@ -439,29 +369,15 @@ function Running({
       )}
 
       <div className="gap-4 lg:flex">
-        <Viewer
+        <FileViewer
           files={files}
-          links={openLinks}
+          empty="This test can't be shown here. Work from your own copy; the clock keeps running."
           className={`h-[calc(100dvh-12rem)] lg:flex-1 ${answerKey && pane !== "test" ? "hidden lg:flex" : ""}`}
         />
         {answerKey ? (
           <div className={`lg:w-[22rem] lg:shrink-0 ${pane !== "sheet" ? "hidden lg:block" : ""}`}>
             <AnswerSheet answerKey={answerKey} responses={sitting.responses} onChange={onChange} />
           </div>
-        ) : files.length ? (
-          <aside className="mt-4 space-y-2 text-sm text-zinc-600 lg:mt-0 lg:w-64 lg:shrink-0 dark:text-zinc-400">
-            <p className="font-medium text-zinc-800 dark:text-zinc-200">Files</p>
-            <ul className="space-y-1">
-              {openLinks.map((l) => (
-                <li key={l.url}>
-                  <a className="underline" href={l.url} target="_blank" rel="noreferrer">
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="pt-2 text-xs">Work on paper or in the PDF. When the clock runs out, the key unlocks and you log your score.</p>
-          </aside>
         ) : null}
       </div>
     </div>
@@ -557,7 +473,7 @@ const STATUS_STYLE = {
   partial: "text-amber-700 dark:text-amber-400",
   wrong: "text-red-600 dark:text-red-400",
   blank: "text-zinc-400",
-  self: "text-violet-700 dark:text-violet-300",
+  self: "text-zinc-600 dark:text-zinc-300",
 } as const;
 const STATUS_MARK = { right: "✓", partial: "½", wrong: "✗", blank: "–", self: "?" } as const;
 
@@ -570,7 +486,7 @@ function GradedReview({ test, answerKey, sitting, onSaved, onDiscard }: { test: 
   const byN = new Map(answerKey.items.map((i) => [i.n, i]));
   const fr = answerKey.items.filter((i) => i.t === "fr" && (sitting.responses[i.n] ?? "").trim());
   const duration = (sitting.endedAt ?? Date.now()) - sitting.startedAt;
-  const keyFiles = test.files.filter((f) => f.kind === "key");
+  const keyFiles = test.files.filter((f) => f.kind === "key" && (f.view || f.embed));
 
   const save = async () => {
     setSaving(true);
@@ -593,7 +509,7 @@ function GradedReview({ test, answerKey, sitting, onSaved, onDiscard }: { test: 
       <header className="card flex flex-wrap items-center gap-6 p-5">
         <div>
           <p className="text-sm text-zinc-500">{test.tournament}</p>
-          <p className="text-4xl font-bold tabular-nums">
+          <p className="text-4xl font-semibold tabular-nums">
             {result.earned} <span className="text-xl font-medium text-zinc-400">/ {result.max}</span>
           </p>
           <p className="text-sm text-zinc-500">
@@ -710,17 +626,13 @@ function GradedReview({ test, answerKey, sitting, onSaved, onDiscard }: { test: 
           </table>
         </div>
         {keyFiles.length > 0 && (
-          <p className="text-sm text-zinc-500">
-            Official key:{" "}
-            {keyFiles.map((f, i) => (
-              <span key={f.url}>
-                {i ? ", " : ""}
-                <a className="underline" href={f.url} target="_blank" rel="noreferrer">
-                  {f.name}
-                </a>
-              </span>
-            ))}
-          </p>
+          <details className="group">
+            <summary className="cursor-pointer list-none text-sm font-medium text-brand-600 marker:content-none dark:text-brand-400">
+              <span className="group-open:hidden">Show the official key</span>
+              <span className="hidden group-open:inline">Hide the official key</span>
+            </summary>
+            <FileViewer files={keyFiles} className="mt-3 h-[80dvh]" />
+          </details>
         )}
       </section>
     </div>
@@ -797,7 +709,7 @@ function SelfScore({ test, sitting, onSaved, onDiscard }: { test: OfficialTest; 
       <header className="card flex flex-wrap items-end gap-4 p-5">
         <div className="min-w-0 flex-1 basis-64">
           <p className="text-sm text-zinc-500">{test.tournament}</p>
-          <h1 className="text-2xl font-bold">{ranOut ? "Time!" : "Handed in"}</h1>
+          <h1 className="text-2xl font-semibold">{ranOut ? "Time!" : "Handed in"}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {fmtMinutes(duration)} used. {hasKey(test) ? "Score it with the official key, then log your score." : "This test has no posted key; log your score if you can check it."}
           </p>
@@ -822,16 +734,10 @@ function SelfScore({ test, sitting, onSaved, onDiscard }: { test: OfficialTest; 
         {error && <p className="w-full text-sm text-red-600">{error}</p>}
       </header>
       {keyFirst.length > 0 ? (
-        <Viewer files={keyFirst} className="h-[calc(100dvh-14rem)]" />
+        <FileViewer files={keyFirst} className="h-[calc(100dvh-14rem)]" />
       ) : (
         <p className="text-sm text-zinc-500">
-          {test.page ? (
-            <a className="underline" href={test.page} target="_blank" rel="noreferrer">
-              Open the test and key on the Test Exchange ↗
-            </a>
-          ) : (
-            "Open the key from the test's page."
-          )}
+          {test.page ? "This test's key is on the Scioly.org Test Exchange (sign-in needed), so it can't be shown here." : "This test has no key to show."}
         </p>
       )}
     </div>

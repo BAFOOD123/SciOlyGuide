@@ -5,7 +5,7 @@
  */
 import { RAW_OFFICIAL_TESTS, SYNCED_ON, type RawOfficialTest } from "./official-tests.generated";
 import { gradedTestIds } from "./official-keys";
-import { CURRENT_SEASON, hasKey, type OfficialTest, type Relevance } from "./official-tests-shared";
+import { CURRENT_SEASON, hasKey, readableHere, type OfficialTest, type Relevance, type ViewKind } from "./official-tests-shared";
 
 export * from "./official-tests-shared";
 export { SYNCED_ON };
@@ -49,6 +49,31 @@ function longUrl(u: string): string {
   return u;
 }
 
+const VIEW_BY_EXT: Record<string, ViewKind> = { pdf: "pdf", docx: "docx", png: "image", jpg: "image", jpeg: "image", webp: "image", gif: "image" };
+
+/** Native Google Docs have 44-character ids; uploaded files have 33. */
+const isNativeDoc = (u: string) => u.startsWith("d:") && u.length - 2 >= 40;
+const driveDownload = (id: string) => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+const docsExport = (id: string) => `https://docs.google.com/document/d/${id}/export?format=pdf`;
+
+/** How the app's reader shows a file, from its name; extension-less uploads are sniffed on load. */
+function viewOf(u: string, name: string): ViewKind | undefined {
+  if (!u.startsWith("d:") && !u.startsWith("w:")) return undefined;
+  const ext = /\.([a-z0-9]{2,5})$/i.exec(u.startsWith("w:") ? u : name)?.[1]?.toLowerCase();
+  if (!ext) return isNativeDoc(u) ? "pdf" : u.startsWith("d:") ? "auto" : undefined;
+  return VIEW_BY_EXT[ext];
+}
+
+/** The app's own pass-through, plus a direct Drive download for uploaded files (a fallback). */
+function sources(u: string): { src?: string; direct?: string } {
+  if (u.startsWith("d:")) {
+    const id = u.slice(2);
+    return { src: `/api/files/d/${id}`, ...(isNativeDoc(u) ? {} : { direct: driveDownload(id) }) };
+  }
+  if (u.startsWith("w:")) return { src: `/api/files/w/${u.slice(2)}` };
+  return {};
+}
+
 function embedUrl(u: string): string | undefined {
   if (u.startsWith("d:")) return `https://drive.google.com/file/d/${u.slice(2)}/preview`;
   if (u.startsWith("w:") && /\.pdf$/i.test(u)) return `https://scioly.org/w/images/${u.slice(2)}`;
@@ -68,7 +93,10 @@ function decode(r: RawOfficialTest): OfficialTest {
     topics: r.o,
     rating: r.r,
     ratings: r.n,
-    files: (r.f ?? []).map(([kind, name, url]) => ({ kind, name, url: longUrl(url), embed: embedUrl(url) })),
+    files: (r.f ?? []).map(([kind, name, url]) => {
+      const view = viewOf(url, name);
+      return { kind, name, url: longUrl(url), embed: embedUrl(url), ...(view ? { view, ...sources(url) } : {}) };
+    }),
     relevance: relevanceOf(r.e, r.y, r.o),
   };
 }
@@ -91,7 +119,7 @@ export function officialTest(id: string): OfficialTest | undefined {
 }
 
 /** Tests that open in the app beat sign-in-only listings at the same relevance. */
-const rank = (t: OfficialTest) => RELEVANCE_RANK[t.relevance] + (t.files.length ? 0 : 0.5);
+const rank = (t: OfficialTest) => RELEVANCE_RANK[t.relevance] + (readableHere(t) ? 0 : 0.5);
 
 const GRADED = new Set(gradedTestIds());
 
@@ -107,12 +135,42 @@ export function compareTests(a: OfficialTest, b: OfficialTest): number {
   );
 }
 
-export function officialTestsFor(event: string): OfficialTest[] {
-  return officialTests().filter((t) => t.event === event);
+/** An event's tests that open in the app (sign-in-only Test Exchange listings left out unless asked for). */
+export function officialTestsFor(event: string, { external = false } = {}): OfficialTest[] {
+  return officialTests().filter((t) => t.event === event && (external || readableHere(t)));
 }
 
+/** Tests per event that open in the app (Test Exchange-only listings left out). */
 export function officialTestCounts(): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const t of officialTests()) out[t.event] = (out[t.event] ?? 0) + 1;
+  for (const t of officialTests()) if (readableHere(t)) out[t.event] = (out[t.event] ?? 0) + 1;
   return out;
+}
+
+let refs: Map<string, string[]> | null = null;
+/**
+ * Files the pass-through may serve, keyed by the decoded path after /api/files/
+ * ("d/<id>" or "w/<path>"), mapped to upstream URLs to try in order (a native
+ * Google Doc is exported as PDF). Nothing outside the index is served.
+ */
+export function servableFile(path: string): string[] | undefined {
+  if (!refs) {
+    refs = new Map();
+    for (const r of RAW_OFFICIAL_TESTS)
+      for (const [, name, u] of r.f ?? []) {
+        if (!viewOf(u, name)) continue;
+        const id = u.slice(2);
+        if (u.startsWith("d:")) refs.set(`d/${id}`, isNativeDoc(u) ? [docsExport(id), driveDownload(id)] : [driveDownload(id), docsExport(id)]);
+        else if (u.startsWith("w:")) refs.set(`w/${safeDecode(id)}`, [`https://scioly.org/w/images/${id}`]);
+      }
+  }
+  return refs.get(path);
+}
+
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
 }

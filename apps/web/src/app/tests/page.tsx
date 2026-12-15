@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { DIV_C_EVENTS } from "@/lib/events";
-import { filterFromParams, filterTests, officialTestCounts, officialTests, SYNCED_ON } from "@/lib/official-tests";
+import { filterFromParams, filterTests, officialTestCounts, officialTests, readableHere, SYNCED_ON } from "@/lib/official-tests";
 import { gradedTestIds } from "@/lib/official-keys";
 import { bestByTest, loadOfficialAttempts } from "@/lib/official-server";
 import { TestLibrary } from "@/components/official/TestLibrary";
@@ -26,10 +26,10 @@ export default async function TestsPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-2">
-        <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Division C · real tournament tests</p>
-        <h1 className="text-3xl font-bold tracking-tight">Official tests</h1>
+        <p className="eyebrow">Division C · real tournament tests</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Official tests</h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
-          {all.length.toLocaleString()} full-length tests from invitationals and tournaments, most with the official key. Sit one on a timer with the packet on screen, then score it
+          {all.filter(readableHere).length.toLocaleString()} full-length tests from invitationals and tournaments, most with the official key, all readable right here. Sit one on a timer with the packet on screen, then score it
           {graded.length ? " (or let the app grade it on a digital answer sheet)" : ""} and track your scores.
         </p>
       </header>
