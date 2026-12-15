@@ -2,6 +2,7 @@
  * Create or promote a site admin from the command line:
  *
  *   npm run admin -- <username> [--name "Display Name"] [--password <pw>] [--reset]
+ *   npm run admin -- --hash [--password <pw>]   # print a password + hash for ADMIN_BOOTSTRAP
  *
  * New usernames get an account (random password unless --password is given) and
  * existing ones are promoted. --reset also gives an existing admin a new password.
@@ -10,6 +11,7 @@
 import { randomBytes, randomInt, randomUUID, scrypt as scryptCb } from "node:crypto";
 import { promisify } from "node:util";
 import { createClient } from "@libsql/client";
+import { dbConfig } from "../src/lib/db/config.ts";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 
@@ -31,6 +33,11 @@ const flag = (name: string) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? (args[i + 1] ?? "") : undefined;
 };
+if (args.includes("--hash")) {
+  const pw = flag("password") || randomPassword();
+  console.log(`password: ${flag("password") ? "(the one you gave)" : pw}\nhash:     ${await hashPassword(pw)}`);
+  process.exit(0);
+}
 const username = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"))?.trim().toLowerCase();
 if (!username || !/^[a-z0-9_.-]{3,24}$/.test(username)) {
   console.error('Usage: npm run admin -- <username> [--name "Display Name"] [--password <pw>] [--reset]\nUsernames are 3–24 characters: letters, numbers, _ . -');
@@ -42,8 +49,8 @@ if (given !== undefined && given.length < 8) {
   process.exit(1);
 }
 
-const url = process.env.DATABASE_URL ?? "file:local.db";
-const db = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
+const { url, authToken } = dbConfig();
+const db = createClient({ url, authToken });
 const existing = await db.execute({ sql: "select id, display_name from users where username = ?", args: [username] });
 const row = existing.rows[0];
 

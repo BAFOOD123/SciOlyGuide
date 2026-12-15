@@ -13,7 +13,8 @@
     "db:migrate": "node scripts/migrate.ts",
     "demo:build": "npm run build:guides && node demo/build.mjs",
     "test": "vitest run",
-    "admin": "node scripts/admin.ts"
+    "admin": "node scripts/admin.ts",
+    "build:vercel": "npm run build:guides && node scripts/vercel-build.ts && next build"
   },
   "dependencies": {
     "@libsql/client": "0.18.0",
