@@ -129,7 +129,7 @@ export default async function CodebustersHub() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Link href={`/codebusters/practice/${c.type}`} className="btn btn-primary flex-1">
+                  <Link href={`/codebusters/practice/${c.type}`} className="btn btn-tinted flex-1">
                     Practice
                   </Link>
                   <Link href={`/codebusters/learn/${c.type}`} className="btn btn-secondary">

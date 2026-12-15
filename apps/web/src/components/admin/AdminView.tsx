@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented } from "@/components/ui/controls";
 import Link from "next/link";
 import { Fragment, useMemo, useState, useTransition } from "react";
 import { deleteUser, resetUserPassword, setReportStatus, setUserAdmin } from "@/app/admin/actions";
@@ -177,26 +178,17 @@ function Users({ users, meId, eventNames }: { users: AdminUser[]; meId: string; 
     <section className="space-y-3" aria-label="Users">
       <div className="flex flex-wrap items-center gap-2">
         <input className="input max-w-xs" type="search" placeholder="Search name, username or team" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              ["all", "All"],
-              ["active", "Active this week"],
-              ["inactive", "Inactive"],
-              ["admins", "Admins"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={filter === id}
-              onClick={() => setFilter(id)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${filter === id ? "border-brand-600 bg-brand-600 text-white" : "border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Show"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "all", label: "All" },
+            { value: "active", label: "Active this week" },
+            { value: "inactive", label: "Inactive" },
+            { value: "admins", label: "Admins" },
+          ]}
+        />
         <button type="button" className="btn btn-secondary ml-auto py-1.5" onClick={exportCsv}>
           Export CSV
         </button>

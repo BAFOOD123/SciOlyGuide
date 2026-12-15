@@ -184,7 +184,7 @@ function Intro({
         </div>
         {test.topics && <p className="text-sm text-zinc-600 dark:text-zinc-400">Topics: {test.topics}</p>}
         {topic && test.relevance === "older" && (
-          <p className="text-sm text-amber-700 dark:text-amber-300">Written for an earlier topic; this season covers {topic}. Still good for skills and format.</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">Written for an earlier topic; this season covers {topic}. Still good for skills and format.</p>
         )}
       </header>
 

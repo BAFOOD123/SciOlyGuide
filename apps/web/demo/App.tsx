@@ -198,7 +198,7 @@ function HubView() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <a href={`#practice-${c.type}`} className="btn btn-primary flex-1">
+                  <a href={`#practice-${c.type}`} className="btn btn-tinted flex-1">
                     Practice
                   </a>
                   <a href={`#learn-${c.type}`} className="btn btn-secondary">

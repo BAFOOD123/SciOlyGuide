@@ -31,7 +31,7 @@ export const RM_DESCRIPTION = {
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="card p-4">
-      <p className="text-xs uppercase tracking-wide text-zinc-500">{label}</p>
+      <p className="text-[13px] text-zinc-500">{label}</p>
       <p className="text-2xl font-semibold tabular-nums">{value}</p>
       {hint && <p className="text-xs text-zinc-500">{hint}</p>}
     </div>
@@ -158,7 +158,7 @@ export function RmHub({ stats }: { stats: RmStats }) {
               Type the names
             </label>
           </div>
-          <button className="btn btn-primary mt-auto">Start practice</button>
+          <button className="btn btn-tinted mt-auto">Start practice</button>
         </form>
 
         <form className="card flex flex-col gap-3 p-5" action={() => startRmStations({ stations, seconds, typed: stationTyped })}>
@@ -191,7 +191,7 @@ export function RmHub({ stats }: { stats: RmStats }) {
             Write specimen names (no choices)
           </label>
           <p className="text-xs text-zinc-500">{seconds ? `${(stations * seconds) / 60} minutes total.` : "Move on when you're ready."}</p>
-          <button className="btn btn-primary mt-auto">Start station test</button>
+          <button className="btn btn-tinted mt-auto">Start station test</button>
         </form>
 
         <div className="card flex flex-col gap-3 p-5">
@@ -220,7 +220,7 @@ export function RmHub({ stats }: { stats: RmStats }) {
           <p className="text-xs text-zinc-500">
             {stats.dueCards} due now · {stats.newCards} new
           </p>
-          <Link href={`/rocks-and-minerals/flashcards?deck=${deck}&front=${direction}`} className="btn btn-primary mt-auto">
+          <Link href={`/rocks-and-minerals/flashcards?deck=${deck}&front=${direction}`} className="btn btn-tinted mt-auto">
             Study cards
           </Link>
         </div>

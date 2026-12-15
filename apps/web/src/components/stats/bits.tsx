@@ -87,13 +87,12 @@ export function Meter({ value, className = "" }: { value: number | null; classNa
   );
 }
 
+/** Monogram in the grey gradient Apple uses for contacts without a photo. */
 export function Avatar({ name, className = "size-8 text-sm" }: { name: string; className?: string }) {
-  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center rounded-full font-semibold text-white ${className}`}
-      style={{ background: `oklch(0.58 0.14 ${hue})` }}
+      className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#a5abb8] to-[#858994] font-semibold text-white ${className}`}
     >
       {name.trim().charAt(0).toUpperCase() || "?"}
     </span>
