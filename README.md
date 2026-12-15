@@ -168,20 +168,31 @@ progress is kept in the browser. It's useful for showing the app without hosting
 The app is a standard Next.js server app with a libSQL database, so it runs on Vercel's free tier
 with a free [Turso](https://turso.tech) database.
 
-1. Create a Turso database and an auth token (`turso db create sciolyguide`,
-   `turso db tokens create sciolyguide`).
-2. Apply migrations and create your admin account against it:
-   ```bash
-   export DATABASE_URL=libsql://<db>-<org>.turso.io DATABASE_AUTH_TOKEN=<token>
-   npm run db:migrate -w @sciolyguide/web
-   npm run admin -w @sciolyguide/web -- <your-username> --name "<Your Name>"
-   ```
-3. On [Vercel](https://vercel.com), import the repo with **Root Directory = `apps/web`** (framework
-   Next.js; the install runs at the repo root so the workspace packages resolve).
-4. Set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` in the project's environment variables (optionally
-   `ADMIN_USERNAMES`), then deploy. Re-run `db:migrate` whenever a new migration lands.
+1. On [Vercel](https://vercel.com): **Add New → Project**, import this repo, and set
+   **Root Directory = `apps/web`** and **Build Command = `npm run build:vercel`** (framework
+   Next.js, Node 22 or newer; the install runs at the repo root so the workspace packages resolve).
+2. Add an admin account through environment variables. Run
+   `npm run admin -w @sciolyguide/web -- --hash` (add `--password <pw>` to choose one); it prints a
+   password and its hash. Set `ADMIN_BOOTSTRAP` = `admin:<hash>` (the hash, never the password) and
+   optionally `ADMIN_BOOTSTRAP_NAME`. Then deploy.
+3. With no database configured the site runs in **preview mode**: a SQLite file in `/tmp`, a banner
+   across the top, and data that resets whenever Vercel restarts the server. It's fine for a look,
+   not for a team.
+4. For permanent data, add **Turso** from the project's **Storage** tab (it sets
+   `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN`) or set `DATABASE_URL` / `DATABASE_AUTH_TOKEN`
+   yourself, and redeploy. `build:vercel` applies migrations and creates the bootstrap admin on every
+   deploy, so there is no manual step.
 
-Session cookies are `Secure` in production, so serve it over HTTPS (Vercel does).
+Without Vercel's build step, apply migrations and create the admin from your machine instead:
+
+```bash
+export DATABASE_URL=libsql://<db>-<org>.turso.io DATABASE_AUTH_TOKEN=<token>
+npm run db:migrate -w @sciolyguide/web
+npm run admin -w @sciolyguide/web -- <your-username> --name "<Your Name>"
+```
+
+`ADMIN_USERNAMES` (comma-separated) also grants admin to existing accounts. Session cookies are
+`Secure` in production, so serve it over HTTPS (Vercel does).
 
 Official rules are at [soinc.org](https://www.soinc.org). This project is not affiliated with
 Science Olympiad, Inc. or Scioly.org.
